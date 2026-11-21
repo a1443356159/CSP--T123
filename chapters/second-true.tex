@@ -427,21 +427,30 @@ PICOTE PAR LES BLES FOULER LHERBE MENUE
 \noindent\textbf{复杂度与边界。}时间$O(nS)$，空间$O(S)$。重复价格仍代表不同书，不能去重；全部购买可行保证扫描能找到答案。
 \Code{63_shipping.cpp}
 
-\subsection{数字排序（真题）}
-\textbf{第4次，2015-03，第2题。}\csp{CSP201503B}{数字排序}。
+\subsection{数字排序}
+\textbf{真题 · 第4次CCF-CSP认证，2015-03，第2题。}\csp{CSP201503B}{数字排序}。
 
-\noindent\textbf{任务。}输入n个整数，统计每个不同值的出现次数，按次数从大到小输出“值 次数”；次数相同按值从小到大输出。
+\noindent\textbf{题目与输入输出。}给定n个整数，统计每个整数出现的次数，按次数从多到少输出；次数相同的按值从小到大输出。输入首行n，第二行n个整数；输出多行，每行一个值和它出现的次数。$1\le n\le1000$，给出的数都是不超过1000的非负整数。
 
-\noindent\textbf{解答与关键代码。}值域小时先用桶计数，再把非零记录存入结构体数组排序。值域大时可用map计数后生成记录。比较函数只表达严格顺序，不能用大于等于。
-\begin{lstlisting}
-struct Record { int value, count; };
-bool less_record(const Record &a, const Record &b) {
-    if (a.count != b.count) return a.count > b.count;
-    return a.value < b.value;
-}
-// std::sort(records, records+total, less_record);
-\end{lstlisting}
-排序时间$O(u\log u)$，u是不同值个数；还需加上计数过程的成本。
+\noindent\textbf{评测限制。}曙梦OJ当前时限1秒，内存256MB。
+
+\noindent\textbf{读题思路。}值域只有0到1000，用桶计数比map直接。输出是两级顺序：先比次数，次数大的在前；次数相同再比值，值小的在前。只按次数排序会漏掉第二级。值域很大时才需要map统计再排序。
+
+\noindent\textbf{做题思路与解答。}用count[0..1000]统计出现次数，把出现过的值连同次数装进结构体数组，按两级比较排序后逐行输出。比较函数只表达严格顺序：次数不同时返回次数大者在前，次数相同时返回值小者在前。不能写成大于等于，否则排序的行为未定义。
+\begin{verbatim}
+输入
+12
+5 2 3 3 1 3 4 2 5 2 3 5
+输出
+3 4
+2 3
+5 3
+1 1
+4 1
+\end{verbatim}
+
+\noindent\textbf{复杂度与边界。}计数$O(n)$，排序$O(u\log u)$，u是不同值的个数，$u\le1001$；空间$O(u)$。n=1时只输出一行；全部数字相同时只有一条记录。
+\Code{69_sortcount.cpp}
 \subsection{稀疏向量}
 \textbf{真题 · 第19次CCF-CSP认证，2020-06，第2题。}\csp{CSP202006B}{稀疏向量}。
 
@@ -493,21 +502,84 @@ bool less_record(const Record &a, const Record &b) {
 \noindent\textbf{复杂度与边界。}最坏时间$O(q\sqrt{\max n})$，空间$O(1)$。答案初值为1，覆盖所有因子被删除的情况。
 \Code{43_factor.cpp}
 
-\subsection{画图与矩阵运算（真题）}
-\textbf{真题，第2次，2014-09，第2题。}\csp{CSP201409B}{画图}：
-每块矩形标记二维差分四角，恢复后统计覆盖数大于0的单位格，重叠只计一次。
+\subsection{画图}
+\textbf{真题 · 第2次CCF-CSP认证，2014-09，第2题。}\csp{CSP201409B}{画图}。
 
-\textbf{真题，第30次，2023-05，第2题。}\csp{CSP202305B}{矩阵运算}：
-对$QK^TV$先算$K^TV$，避免构造$n\times n$中间矩阵；输出还需按题意乘对应行权重。
-\subsection{日期计算（真题）}\ojpractice{CSP201509B}{日期计算：第5次，2015-09，第2题；用月份天数表消耗年内日序号}
-日期问题先确定历法。公历闰年的判定是：能被400整除，或者能被4整除但不能被100整除。月份长度用表保存，二月按闰年调整。把日期加一天时，先增加日；若超过当月天数，日改为1并增加月；若月变成13，再进入下一年。每步只有一个明确定义的状态变化。
+\noindent\textbf{题目与输入输出。}在坐标系纸上画矩形，$(x_1,y_1)$到$(x_2,y_2)$表示横坐标从$x_1$到$x_2$、纵坐标从$y_1$到$y_2$的区域涂色。给出n个矩形，求被涂色的单位面积总数，重叠部分只算一次。输入n，随后n行，每行四个非负整数$x_1,y_1,x_2,y_2$。$1\le n\le100$，横纵坐标都不超过100。
 
-\begin{lstlisting}
-bool leap(int y) {
-    return y % 400 == 0 || (y % 4 == 0 && y % 100 != 0);
-}
-int days(int y, int m) {
-    int d[] = {0,31,28,31,30,31,30,31,31,30,31,30,31};
-    return d[m] + (m == 2 && leap(y));
-}
-\end{lstlisting}
+\noindent\textbf{评测限制。}曙梦OJ当前时限1秒，内存256MB。
+
+\noindent\textbf{读题思路。}统计的是单位格的个数，不是顶点的个数。每个格子用左下角$(x,y)$代表，一块矩形覆盖$x_1\le x<x_2$且$y_1\le y<y_2$，右边和上边取不到，否则每块会多算一行一列。重叠要靠标记而不是累加。
+
+\noindent\textbf{做题思路与解答。}开一张$101\times101$的标记数组，对每块矩形把范围内的格子置1，最后数1的个数。置1是幂等的，同一格被涂多次仍然是1，重叠自然只算一次。$n\le100$、坐标不超过100时最多约$10^6$次赋值，直接标记足够；坐标范围很大时才需要二维差分。
+\begin{verbatim}
+输入
+2
+1 1 4 4
+2 3 6 5
+输出
+15
+\end{verbatim}
+
+\noindent\textbf{复杂度与边界。}时间$O(n\cdot100^2)$，最坏约$10^6$；空间$O(100^2)$。坐标能取到100，下标范围是0到100，数组长度要开到101。$x_1=x_2$或$y_1=y_2$时面积为0，循环体不执行。
+\Code{70_draw.cpp}
+\subsection{矩阵运算}
+\textbf{真题 · 第30次CCF-CSP认证，2023-05，第2题。}\csp{CSP202305B}{矩阵运算}。
+
+\noindent\textbf{题目与输入输出。}给出$n\times d$的矩阵Q、K、V和长度为n的向量W，按$(W\cdot Q\times K^T)\times V$计算并输出$n\times d$的结果。$W\cdot$表示把$Q\times K^T$第i行的每个元素都乘$W_i$。输入首行n、d，随后依次输入Q、K、V各n行，每行d个整数，最后一行是n个整数表示的W。$n\le10^4$，$d\le20$，元素绝对值不超过1000。
+
+\noindent\textbf{评测限制。}曙梦OJ当前时限2秒，内存512MB。
+
+\noindent\textbf{读题思路。}直接算$Q\times K^T$会得到$n\times n$个元素，$10^8$的规模既存不下也算不完。注意W是按行整体乘的，可以把它提到最外层：结果第i行等于$W_i$乘$Q_i\times(K^TV)$，而$K^TV$只有$d\times d$。
+
+\noindent\textbf{做题思路与解答。}先算$M=K^TV$，每个元素是n项乘积之和；再对每行算$Q_i\times M$，最后乘$W_i$。三个数量级：M的元素约$2\times10^7$，$Q_i\times M$约$4\times10^{11}$，乘完W约$4\times10^{14}$，long long 装得下；中间量必须用 long long，用 int 在第二级就会溢出。
+\begin{verbatim}
+输入
+3 2
+1 2
+3 4
+5 6
+10 10
+-20 -20
+30 30
+6 5
+4 3
+2 1
+4 0 -5
+输出
+480 240
+0 0
+-2200 -1100
+\end{verbatim}
+
+\noindent\textbf{复杂度与边界。}时间$O(nd^2)$，约$4\times10^6$次乘加；空间$O(nd)$。输出每行d个数，行末不能多打空格。
+\Code{71_matrix.cpp}
+\subsection{日期计算}
+\textbf{真题 · 第5次CCF-CSP认证，2015-09，第2题。}\csp{CSP201509B}{日期计算}。
+
+\noindent\textbf{题目与输入输出。}给定年份y和整数d，问这一年的第d天是几月几日。闰年的条件是：能被400整除，或者能被4整除但不能被100整除；闰年的2月有29天。输入两行，第一行年份$1900\le y\le2015$，第二行$1\le d\le365$。输出两行，分别是月份和日期。
+
+\noindent\textbf{评测限制。}曙梦OJ当前时限1秒，内存256MB。
+
+\noindent\textbf{读题思路。}闰年只影响2月这一个月。d的上限是365，即使闰年也不会问到第366天，所以按月份表逐月扣减就够，不需要处理跨年。
+
+\noindent\textbf{做题思路与解答。}月份天数表固定为31、28或29、31……，闰年时把2月改成29。从1月开始，d大于当月天数就减去该月天数并进入下一月，否则当前的d就是日期。每一步只有一个明确的状态变化，扣减顺序与日历一致。
+\begin{verbatim}
+输入
+2015
+80
+输出
+3
+21
+\end{verbatim}
+\begin{verbatim}
+输入
+2000
+40
+输出
+2
+9
+\end{verbatim}
+
+\noindent\textbf{复杂度与边界。}时间$O(12)$，空间$O(1)$。1900能被100整除但不能被400整除，不是闰年；2000能被400整除，是闰年。这两组正好覆盖闰年规则的两个分支。
+\Code{72_date.cpp}

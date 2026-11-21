@@ -1051,6 +1051,7 @@ int main() {
 \end{lstlisting}
 \end{minipage}\par
 
+
 % ===== first-practice.tex =====
 \Needspace{7\baselineskip}\section{练习题}
 \begin{longtable}{P{5cm}P{9cm}}
@@ -2391,6 +2392,7 @@ int main() {
 \end{lstlisting}
 \end{minipage}\par
 
+
 \subsection{机器人复健指南}
 \textbf{真题 · 第38次CCF-CSP认证，2025-06，第2题。}\csp{CSP202506B}{机器人复健指南}。
 
@@ -2455,6 +2457,7 @@ int main() {
 }
 \end{lstlisting}
 \end{minipage}\par
+
 
 \subsection{回收站选址}
 \textbf{真题 · 第18次CCF-CSP认证，2019-12，第2题。}\csp{CSP201912B}{回收站选址}。
@@ -2827,23 +2830,69 @@ int main() {
 \end{lstlisting}
 \end{minipage}\par
 
-\subsection{数字排序（真题）}
-\textbf{第4次，2015-03，第2题。}\csp{CSP201503B}{数字排序}。
 
-\noindent\textbf{任务。}输入n个整数，统计每个不同值的出现次数，按次数从大到小输出“值 次数”；次数相同按值从小到大输出。
+\subsection{数字排序}
+\textbf{真题 · 第4次CCF-CSP认证，2015-03，第2题。}\csp{CSP201503B}{数字排序}。
 
-\noindent\textbf{解答与关键代码。}值域小时先用桶计数，再把非零记录存入结构体数组排序。值域大时可用map计数后生成记录。比较函数只表达严格顺序，不能用大于等于。
+\noindent\textbf{题目与输入输出。}给定n个整数，统计每个整数出现的次数，按次数从多到少输出；次数相同的按值从小到大输出。输入首行n，第二行n个整数；输出多行，每行一个值和它出现的次数。$1\le n\le1000$，给出的数都是不超过1000的非负整数。
+
+\noindent\textbf{评测限制。}曙梦OJ当前时限1秒，内存256MB。
+
+\noindent\textbf{读题思路。}值域只有0到1000，用桶计数比map直接。输出是两级顺序：先比次数，次数大的在前；次数相同再比值，值小的在前。只按次数排序会漏掉第二级。值域很大时才需要map统计再排序。
+
+\noindent\textbf{做题思路与解答。}用count[0..1000]统计出现次数，把出现过的值连同次数装进结构体数组，按两级比较排序后逐行输出。比较函数只表达严格顺序：次数不同时返回次数大者在前，次数相同时返回值小者在前。不能写成大于等于，否则排序的行为未定义。
+\begin{tcolorbox}[samplebox,title={输入输出样例}]
+\textbf{样例输入}
+\begin{Sample}
+12
+5 2 3 3 1 3 4 2 5 2 3 5
+\end{Sample}
+\tcblower
+\textbf{样例输出}
+\begin{Sample}
+3 4
+2 3
+5 3
+1 1
+4 1
+\end{Sample}
+\end{tcolorbox}
+
+\noindent\textbf{复杂度与边界。}计数$O(n)$，排序$O(u\log u)$，u是不同值的个数，$u\le1001$；空间$O(u)$。n=1时只输出一行；全部数字相同时只有一条记录。
 \par\noindent\begin{minipage}{\linewidth}
+\textbf{完整参考实现}\quad\texttt{69\_sortcount.cpp}
 \begin{lstlisting}
+#include <cstdio>
+#include <algorithm>
+using namespace std;
+const int MAXV = 1000;
 struct Record { int value, count; };
 bool less_record(const Record &a, const Record &b) {
     if (a.count != b.count) return a.count > b.count;
     return a.value < b.value;
 }
-// std::sort(records, records+total, less_record);
+int main() {
+    int n; scanf("%d", &n);
+    int count[MAXV + 1] = {0};
+    for (int i = 0; i < n; i++) {
+        int x; scanf("%d", &x);
+        count[x]++;
+    }
+    Record records[MAXV + 1]; int total = 0;
+    for (int value = 0; value <= MAXV; value++) {
+        if (count[value] == 0) continue;
+        records[total].value = value;
+        records[total].count = count[value];
+        total++;
+    }
+    sort(records, records + total, less_record);
+    for (int i = 0; i < total; i++)
+        printf("%d %d\n", records[i].value, records[i].count);
+    return 0;
+}
 \end{lstlisting}
 \end{minipage}\par
-排序时间$O(u\log u)$，u是不同值个数；还需加上计数过程的成本。
+
 \subsection{稀疏向量}
 \textbf{真题 · 第19次CCF-CSP认证，2020-06，第2题。}\csp{CSP202006B}{稀疏向量}。
 
@@ -2947,26 +2996,186 @@ int main() {
 \end{lstlisting}
 \end{minipage}\par
 
-\subsection{画图与矩阵运算（真题）}
-\textbf{真题，第2次，2014-09，第2题。}\csp{CSP201409B}{画图}：
-每块矩形标记二维差分四角，恢复后统计覆盖数大于0的单位格，重叠只计一次。
 
-\textbf{真题，第30次，2023-05，第2题。}\csp{CSP202305B}{矩阵运算}：
-对$QK^TV$先算$K^TV$，避免构造$n\times n$中间矩阵；输出还需按题意乘对应行权重。
-\subsection{日期计算（真题）}\ojpractice{CSP201509B}{日期计算：第5次，2015-09，第2题；用月份天数表消耗年内日序号}
-日期问题先确定历法。公历闰年的判定是：能被400整除，或者能被4整除但不能被100整除。月份长度用表保存，二月按闰年调整。把日期加一天时，先增加日；若超过当月天数，日改为1并增加月；若月变成13，再进入下一年。每步只有一个明确定义的状态变化。
+\subsection{画图}
+\textbf{真题 · 第2次CCF-CSP认证，2014-09，第2题。}\csp{CSP201409B}{画图}。
 
+\noindent\textbf{题目与输入输出。}在坐标系纸上画矩形，$(x_1,y_1)$到$(x_2,y_2)$表示横坐标从$x_1$到$x_2$、纵坐标从$y_1$到$y_2$的区域涂色。给出n个矩形，求被涂色的单位面积总数，重叠部分只算一次。输入n，随后n行，每行四个非负整数$x_1,y_1,x_2,y_2$。$1\le n\le100$，横纵坐标都不超过100。
+
+\noindent\textbf{评测限制。}曙梦OJ当前时限1秒，内存256MB。
+
+\noindent\textbf{读题思路。}统计的是单位格的个数，不是顶点的个数。每个格子用左下角$(x,y)$代表，一块矩形覆盖$x_1\le x<x_2$且$y_1\le y<y_2$，右边和上边取不到，否则每块会多算一行一列。重叠要靠标记而不是累加。
+
+\noindent\textbf{做题思路与解答。}开一张$101\times101$的标记数组，对每块矩形把范围内的格子置1，最后数1的个数。置1是幂等的，同一格被涂多次仍然是1，重叠自然只算一次。$n\le100$、坐标不超过100时最多约$10^6$次赋值，直接标记足够；坐标范围很大时才需要二维差分。
+\begin{tcolorbox}[samplebox,title={输入输出样例}]
+\textbf{样例输入}
+\begin{Sample}
+2
+1 1 4 4
+2 3 6 5
+\end{Sample}
+\tcblower
+\textbf{样例输出}
+\begin{Sample}
+15
+\end{Sample}
+\end{tcolorbox}
+
+\noindent\textbf{复杂度与边界。}时间$O(n\cdot100^2)$，最坏约$10^6$；空间$O(100^2)$。坐标能取到100，下标范围是0到100，数组长度要开到101。$x_1=x_2$或$y_1=y_2$时面积为0，循环体不执行。
 \par\noindent\begin{minipage}{\linewidth}
+\textbf{完整参考实现}\quad\texttt{70\_draw.cpp}
 \begin{lstlisting}
-bool leap(int y) {
-    return y % 400 == 0 || (y % 4 == 0 && y % 100 != 0);
-}
-int days(int y, int m) {
-    int d[] = {0,31,28,31,30,31,30,31,31,30,31,30,31};
-    return d[m] + (m == 2 && leap(y));
+#include <cstdio>
+const int SIZE = 101;
+int covered[SIZE][SIZE];
+int main() {
+    int n; scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        int x1, y1, x2, y2;
+        scanf("%d%d%d%d", &x1, &y1, &x2, &y2);
+        // The cell [x, x+1) x [y, y+1) is painted; the right and top edges are open.
+        for (int x = x1; x < x2; x++)
+            for (int y = y1; y < y2; y++)
+                covered[x][y] = 1;
+    }
+    int area = 0;
+    for (int x = 0; x < SIZE; x++)
+        for (int y = 0; y < SIZE; y++)
+            area += covered[x][y];
+    printf("%d\n", area);
+    return 0;
 }
 \end{lstlisting}
 \end{minipage}\par
+
+\subsection{矩阵运算}
+\textbf{真题 · 第30次CCF-CSP认证，2023-05，第2题。}\csp{CSP202305B}{矩阵运算}。
+
+\noindent\textbf{题目与输入输出。}给出$n\times d$的矩阵Q、K、V和长度为n的向量W，按$(W\cdot Q\times K^T)\times V$计算并输出$n\times d$的结果。$W\cdot$表示把$Q\times K^T$第i行的每个元素都乘$W_i$。输入首行n、d，随后依次输入Q、K、V各n行，每行d个整数，最后一行是n个整数表示的W。$n\le10^4$，$d\le20$，元素绝对值不超过1000。
+
+\noindent\textbf{评测限制。}曙梦OJ当前时限2秒，内存512MB。
+
+\noindent\textbf{读题思路。}直接算$Q\times K^T$会得到$n\times n$个元素，$10^8$的规模既存不下也算不完。注意W是按行整体乘的，可以把它提到最外层：结果第i行等于$W_i$乘$Q_i\times(K^TV)$，而$K^TV$只有$d\times d$。
+
+\noindent\textbf{做题思路与解答。}先算$M=K^TV$，每个元素是n项乘积之和；再对每行算$Q_i\times M$，最后乘$W_i$。三个数量级：M的元素约$2\times10^7$，$Q_i\times M$约$4\times10^{11}$，乘完W约$4\times10^{14}$，long long 装得下；中间量必须用 long long，用 int 在第二级就会溢出。
+\begin{tcolorbox}[samplebox,title={输入输出样例}]
+\textbf{样例输入}
+\begin{Sample}
+3 2
+1 2
+3 4
+5 6
+10 10
+-20 -20
+30 30
+6 5
+4 3
+2 1
+4 0 -5
+\end{Sample}
+\tcblower
+\textbf{样例输出}
+\begin{Sample}
+480 240
+0 0
+-2200 -1100
+\end{Sample}
+\end{tcolorbox}
+
+\noindent\textbf{复杂度与边界。}时间$O(nd^2)$，约$4\times10^6$次乘加；空间$O(nd)$。输出每行d个数，行末不能多打空格。
+\par\noindent\begin{minipage}{\linewidth}
+\textbf{完整参考实现}\quad\texttt{71\_matrix.cpp}
+\begin{lstlisting}
+#include <cstdio>
+const int MAXN = 10000, MAXD = 20;
+int q[MAXN][MAXD], k[MAXN][MAXD], v[MAXN][MAXD], w[MAXN];
+long long product[MAXD][MAXD];
+int main() {
+    int n, d; scanf("%d%d", &n, &d);
+    for (int i = 0; i < n; i++) for (int j = 0; j < d; j++) scanf("%d", &q[i][j]);
+    for (int i = 0; i < n; i++) for (int j = 0; j < d; j++) scanf("%d", &k[i][j]);
+    for (int i = 0; i < n; i++) for (int j = 0; j < d; j++) scanf("%d", &v[i][j]);
+    for (int i = 0; i < n; i++) scanf("%d", &w[i]);
+    // Compute K^T * V first: a d x d matrix, never the n x n one.
+    for (int a = 0; a < d; a++)
+        for (int b = 0; b < d; b++) {
+            long long sum = 0;
+            for (int i = 0; i < n; i++) sum += (long long)k[i][a] * v[i][b];
+            product[a][b] = sum;
+        }
+    for (int i = 0; i < n; i++) {
+        for (int b = 0; b < d; b++) {
+            long long sum = 0;
+            for (int a = 0; a < d; a++) sum += (long long)q[i][a] * product[a][b];
+            sum *= w[i];
+            printf("%lld%c", sum, b + 1 == d ? '\n' : ' ');
+        }
+    }
+    return 0;
+}
+\end{lstlisting}
+\end{minipage}\par
+
+\subsection{日期计算}
+\textbf{真题 · 第5次CCF-CSP认证，2015-09，第2题。}\csp{CSP201509B}{日期计算}。
+
+\noindent\textbf{题目与输入输出。}给定年份y和整数d，问这一年的第d天是几月几日。闰年的条件是：能被400整除，或者能被4整除但不能被100整除；闰年的2月有29天。输入两行，第一行年份$1900\le y\le2015$，第二行$1\le d\le365$。输出两行，分别是月份和日期。
+
+\noindent\textbf{评测限制。}曙梦OJ当前时限1秒，内存256MB。
+
+\noindent\textbf{读题思路。}闰年只影响2月这一个月。d的上限是365，即使闰年也不会问到第366天，所以按月份表逐月扣减就够，不需要处理跨年。
+
+\noindent\textbf{做题思路与解答。}月份天数表固定为31、28或29、31……，闰年时把2月改成29。从1月开始，d大于当月天数就减去该月天数并进入下一月，否则当前的d就是日期。每一步只有一个明确的状态变化，扣减顺序与日历一致。
+\begin{tcolorbox}[samplebox,title={输入输出样例}]
+\textbf{样例输入}
+\begin{Sample}
+2015
+80
+\end{Sample}
+\tcblower
+\textbf{样例输出}
+\begin{Sample}
+3
+21
+\end{Sample}
+\end{tcolorbox}
+\begin{tcolorbox}[samplebox,title={输入输出样例}]
+\textbf{样例输入}
+\begin{Sample}
+2000
+40
+\end{Sample}
+\tcblower
+\textbf{样例输出}
+\begin{Sample}
+2
+9
+\end{Sample}
+\end{tcolorbox}
+
+\noindent\textbf{复杂度与边界。}时间$O(12)$，空间$O(1)$。1900能被100整除但不能被400整除，不是闰年；2000能被400整除，是闰年。这两组正好覆盖闰年规则的两个分支。
+\par\noindent\begin{minipage}{\linewidth}
+\textbf{完整参考实现}\quad\texttt{72\_date.cpp}
+\begin{lstlisting}
+#include <cstdio>
+bool leap(int year) {
+    return year % 400 == 0 || (year % 4 == 0 && year % 100 != 0);
+}
+int main() {
+    int year, day; scanf("%d%d", &year, &day);
+    int days[13] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (leap(year)) days[2] = 29;
+    int month = 1;
+    while (day > days[month]) {
+        day -= days[month];
+        month++;
+    }
+    printf("%d\n%d\n", month, day);
+    return 0;
+}
+\end{lstlisting}
+\end{minipage}\par
+
 
 % ===== second-teaching.tex =====
 \subsection{静态区间求和（教学例题）}
@@ -4121,6 +4330,7 @@ int main() {
 \end{lstlisting}
 \end{minipage}\par
 
+
 \subsection{P8649：k倍区间}
 
 \practice{P8649}{[蓝桥杯 2017 省 B] k 倍区间}
@@ -4164,6 +4374,7 @@ int main() {
 }
 \end{lstlisting}
 \end{minipage}\par
+
 
 \subsection{P1638：逛画展}
 
@@ -4212,6 +4423,7 @@ int main() {
 \end{lstlisting}
 \end{minipage}\par
 
+
 \subsection{P3143：两个展示柜}
 
 \practice{P3143}{[USACO16OPEN] Diamond Collector S}
@@ -4258,6 +4470,7 @@ int main() {
 }
 \end{lstlisting}
 \end{minipage}\par
+
 
 \subsection{P10719：黑白格}
 
@@ -4313,19 +4526,35 @@ int main() {
 \end{lstlisting}
 \end{minipage}\par
 
+
 % ===== second-practice.tex =====
+\clearpage
 \Needspace{7\baselineskip}\section{练习题}
 \begin{longtable}{P{5cm}P{9cm}}
 \toprule 练习题型 & 做题链接\\\midrule
+\endfirsthead
+\toprule 练习题型 & 做题链接\\\midrule
+\endhead
 一维前缀和 & \prob{P8218} 求区间和\\
-区间差分 & \prob{P2367} 语文成绩\\
+二维前缀和 & \prob{P2004} 领地选择\\
+一维差分 & \prob{P2367} 语文成绩\\
+二维差分 & \prob{P3397} 地毯\\
 二分查找 & \prob{P2249} 查找\\
 二分答案与贪心判定 & \prob{P2678} 跳石头\\
 双指针与重复计数 & \prob{P1102} A-B数对\\
 区间选择贪心 & \prob{P1803} 凌乱的yyy / 线段覆盖\\
+最大公约数与最小公倍数 & \prob{P1029} 最大公约数和最小公倍数问题\\
+质因数分解 & \prob{P1075} 质因子分解\\
 DFS与回溯 & \prob{P1706} 全排列问题\\
+BFS最短步数 & \prob{P1443} 马的遍历\\
+数字三角形 & \prob{P1216} 数字三角形\\
+最长上升子序列 & \prob{B3637} 最长上升子序列\\
 01背包 & \prob{P1048} 采药\\
+完全背包 & \prob{P1616} 疯狂的采药\\
 多重背包 & \prob{P1776} 宝物筛选\\
+补充真题：第40次 & \csp{CSP202512B}{数字变换}\\
+补充真题：第41次 & \csp{CSP202603B}{机器人项目管理}\\
+补充真题：第43次 & \csp{CSP202609B}{流程规划（其二）}\\
 \bottomrule\end{longtable}
 
 % ===== 04-strings.tex =====
@@ -4516,6 +4745,7 @@ int main() {
 \end{lstlisting}
 \end{minipage}\par
 
+
 \example{授权和撤销的状态管理}
 \ojpractice{CSP202206C}{角色授权：第26次认证；下面教学例题先练习较小的授权模型，原题还需处理角色关联与权限匹配}
 
@@ -4577,6 +4807,7 @@ int main() {
 }
 \end{lstlisting}
 \end{minipage}\par
+
 
 \example{带括号的整数表达式}
 
@@ -4670,6 +4901,7 @@ int main() {
 }
 \end{lstlisting}
 \end{minipage}\par
+
 
 \example{树形文档的后代选择查询}
 \ojpractice{CSP201809C}{元素选择器：第14次认证；下面先用显式父编号练习祖先链，原题还需解析缩进与选择器}
@@ -4767,6 +4999,7 @@ int main() {
 \end{lstlisting}
 \end{minipage}\par
 
+
 \example{模板展开与循环依赖}
 \ojpractice{CSP201509C}{模板生成系统：第5次认证；下面教学题额外加入递归依赖与环检测，原题按其自身替换规则实现}
 
@@ -4860,6 +5093,7 @@ int main() {
 \end{lstlisting}
 \end{minipage}\par
 
+
 \example{差值数对}
 给 n 个整数和非负整数 c，求满足 $i<j$ 且 $|a_i-a_j|=c$ 的位置对数量。$1\le n\le2\times10^5$，$|a_i|\le10^9$，$0\le c\le2\times10^9$。第一行 n、c，第二行数组，输出一个整数。
 \begin{tcolorbox}[samplebox,title={输入输出样例}]
@@ -4904,6 +5138,7 @@ int main() {
 }
 \end{lstlisting}
 \end{minipage}\par
+
 
 \noindent\textbf{检查用例。}数组 $[7,7,7]$、c=0应输出3；单元素时应输出0。若输出9，说明把相同位置配对或对称重复都算了进去。
 
@@ -4953,6 +5188,7 @@ int main() {
 }
 \end{lstlisting}
 \end{minipage}\par
+
 
 \noindent\textbf{检查用例。}q=0时输出 \texttt{0 n*m}，第二项应计算成实际格子数；若整个矩阵一次减5，则最大值为-5而不是0。
 
@@ -5036,6 +5272,7 @@ int main() {
 }
 \end{lstlisting}
 \end{minipage}\par
+
 
 % ===== 12-practice.tex =====
 \Needspace{7\baselineskip}\section{练习题}
