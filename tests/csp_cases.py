@@ -233,4 +233,42 @@ def make_cases(root):
         month=1;left=day
         while left>month_days[month-1]:left-=month_days[month-1];month+=1
         add('72_date',f'{y}\n{day}\n',f'{month}\n{left}')
+
+    for _ in range(12):
+        n=rng.randint(1,5)
+        grid=[[rng.randint(1,9) for j in range(n)] for i in range(n)]
+        order=[]
+        for s in range(2*n-1):
+            if s%2==0:
+                r=min(s,n-1); c=s-r
+                while r>=0 and c<n:
+                    order.append(grid[r][c]); r-=1; c+=1
+            else:
+                c=min(s,n-1); r=s-c
+                while c>=0 and r<n:
+                    order.append(grid[r][c]); c-=1; r+=1
+        add('73_zscan',f'{n}\n'+'\n'.join(' '.join(map(str,row)) for row in grid),' '.join(map(str,order)))
+        rows,cols=rng.randint(1,4),rng.randint(1,4)
+        total=rows*cols
+        flat=[rng.randint(-9,9) for i in range(total)]
+        lines=[f'{rows} {cols} 6','\n'.join(' '.join(map(str,flat[i*cols:(i+1)*cols])) for i in range(rows))]
+        ops=[]; out=[]
+        for _ in range(6):
+            kind=rng.choice(['q','q','t','r'])
+            if kind=='q':
+                i=rng.randrange(rows); j=rng.randrange(cols)
+                ops.append(f'3 {i} {j}'); out.append(str(flat[i*cols+j]))
+            elif kind=='t':
+                ops.append('2 0 0')
+                buf=[0]*total
+                for i in range(rows):
+                    for j in range(cols):
+                        buf[j*rows+i]=flat[i*cols+j]
+                flat=buf; rows,cols=cols,rows
+            else:
+                divisors=[x for x in range(1,total+1) if total%x==0]
+                p_rows=rng.choice(divisors); p_cols=total//p_rows
+                ops.append(f'1 {p_rows} {p_cols}'); rows,cols=p_rows,p_cols
+        add('74_reshape',lines[0]+'\n'+lines[1]+'\n'+'\n'.join(ops),'\n'.join(out))
+
     return fixed,random_cases

@@ -1898,6 +1898,127 @@ insert返回的second表示是否插入了新值。查询、插入、删除平�
 数学 & 公式推导、质因数分解、日期或矩阵 & 日期计算（201509-2）、因子化简（202312-2）、矩阵运算（202305-2）\\
 背包与动态规划 & 从一组物品里选子集，凑出某个总和 & 何以包邮？（202209-2）、机器人饲养指南（202503-2）\\
 \bottomrule\end{longtable}
+
+\subsection*{解法骨架}
+总览把题目分成八类，前七类各对应一个骨架，数学那一类归入最后的工具箱。每个骨架给识别信号、三步做法、可抄的代码和真题落点；看完骨架就去读对应的例题。
+
+\textbf{骨架一：前缀和与差分}\par
+识别信号：反复问“某一段的和”，或者大量“把某一段整体加一个数”。\par
+三步：先把前缀数组算出来；查询时两个前缀相减；如果是区间修改，改用差分数组，最后扫一遍前缀还原。\par
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+// 区间和：sum(a[l..r])
+for (int i = 1; i <= n; i++) pre[i] = pre[i-1] + a[i];
+long long s = pre[r] - pre[l-1];
+// 区间加：把 a[l..r] 全部加 v
+diff[l] += v; diff[r+1] -= v;
+for (int i = 1; i <= n; i++) diff[i] += diff[i-1];
+\end{lstlisting}
+\end{minipage}\par
+落点：\S3.2 邻域均值（二维）、\S3.12 非零段划分、\S3.13 出行计划、\S3.19 画图（二维差分）。\par
+坑：二维要容斥，加减号容易错；窗口贴边时先裁剪再求和。
+
+\textbf{骨架二：模拟}\par
+识别信号：题干给一套规则，让你按时间或步骤往下推。这类题不考算法，考的是把规则翻译准确。\par
+三步：把会变的状态写成数组或结构体；每一步只更新受影响的部分；最后统一统计或输出。\par
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+// 以“每天先损耗再分配”为例
+long long rest = n;
+for (int day = 0; day < m; day++) {
+    rest -= (rest * k + 99) / 100;   // 上取整，注意乘完再除
+    if (rest < x) { rest = 0; break; }
+    rest -= x;
+}
+\end{lstlisting}
+\end{minipage}\par
+落点：\S3.1 买菜、\S3.7 机器人宿管指南、\S3.8 字符串变换、\S3.11 风险人群筛查。\par
+坑：取整方向、连续多少步才算数，这两处最容易和题意差一。
+
+\textbf{骨架三：桶计数与多关键字排序}\par
+识别信号：值域不大，要按出现次数或多个条件排序。\par
+三步：桶计数；只把出现过的值装进结构体；写严格比较函数，按第一关键字、第二关键字依次比。\par
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+bool less_record(const Record &a, const Record &b) {
+    if (a.count != b.count) return a.count > b.count;  // 次数多的在前
+    return a.value < b.value;                          // 次数相同按值升序
+}
+\end{lstlisting}
+\end{minipage}\par
+落点：\S3.16 数字排序、\S3.10 回收站选址（按坐标定位）。\par
+坑：比较函数只写严格顺序，不能用大于等于，否则排序行为未定义。
+
+\textbf{骨架四：双指针归并}\par
+识别信号：两组数据各自有序，要求交、求内积、求差。\par
+三步：两个下标从头开始；谁小谁前进；相等时处理并同时前进。\par
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+int i = 0, j = 0;
+while (i < a && j < b) {
+    if (u[i].id < v[j].id) i++;
+    else if (u[i].id > v[j].id) j++;
+    else { ans += 1LL * u[i].val * v[j].val; i++; j++; }
+}
+\end{lstlisting}
+\end{minipage}\par
+落点：\S3.17 稀疏向量、\S3.4 相似度计算（先各自去重排序再归并）。\par
+坑：下标从 1 开始时数组要留出 0 号位；乘积用 long long。
+
+\textbf{骨架五：二分答案}\par
+识别信号：问“最少要多少天”“最大能到多少”，而且给定一个答案能快速判断行不行。\par
+三步：写判定函数；确认它单调（答案变大一定更容易满足）；二分边界，注意取中点的写法。\par
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+int lo = 1, hi = maxValue, ans = hi;
+while (lo <= hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (check(mid)) { ans = mid; hi = mid - 1; }
+    else lo = mid + 1;
+}
+\end{lstlisting}
+\end{minipage}\par
+落点：\S3.3 垦田计划（总耗时单调，资源够就能压到更短）。\par
+坑：判定里塞了没证明的贪心；实数二分要控制固定次数而不是相等。
+
+\textbf{骨架六：枚举与搜索}\par
+识别信号：数据量小，或者状态空间有限；问“有多少种”“最少几步”。\par
+三步：先估操作次数，一千万以内可以放心枚举；能剪的枝先剪；求最少步数用 BFS，第一次到达就是最短。\par
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+dist[sx][sy] = 0; q[tail++] = {sx, sy};
+while (head < tail) {
+    Point cur = q[head++];
+    for (int d = 0; d < 8; d++) {
+        int nx = cur.x + dx[d], ny = cur.y + dy[d];
+        if (nx < 1 || nx > n || ny < 1 || ny > n || dist[nx][ny] != -1) continue;
+        dist[nx][ny] = dist[cur.x][cur.y] + 1;
+        q[tail++] = {nx, ny};
+    }
+}
+\end{lstlisting}
+\end{minipage}\par
+落点：\S3.14 寻宝（只枚举树的位置）、\S3.9 机器人复健指南（八方向 BFS）、\S3.10 回收站选址。\par
+坑：时限 0.5 秒的题，枚举对象必须挑最小的那个集合。
+
+\textbf{骨架七：背包与动态规划}\par
+识别信号：从一堆物品里挑子集，让总和满足某个条件，求最大或最小。\par
+三步：定状态，一般 $dp[j]$ 表示容量 $j$ 下的最优值；定枚举顺序，01 背包容量逆序、完全背包正序；定初值。\par
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+// 01 背包：每件最多选一次
+for (int i = 1; i <= n; i++)
+    for (int j = cap; j >= w[i]; j--)          // 逆序
+        dp[j] = max(dp[j], dp[j - w[i]] + v[i]);
+// 完全背包：每件可选任意次，把内层改成正序
+\end{lstlisting}
+\end{minipage}\par
+落点：\S3.15 何以包邮（容量是价格总和）、\S3.5 机器人饲养指南（每天可选喂几个苹果）。\par
+坑：容量上界按“总和”开，别按 $n$ 开；计数型问题初值 $dp[0]=1$。
+
+\textbf{工具箱：数学}\par
+日期题：闰年判定加月份天数表；质因数题：试除到 $\sqrt{n}$，用 $p\le n/p$ 防溢出；矩阵题：先看乘法顺序能不能换，避免造出 $n\times n$ 的中间矩阵。落点：\S3.21 日期计算、\S3.18 因子化简、\S3.20 矩阵运算。
+
 \subsection{买菜}
 \textbf{真题 · 第14次CCF-CSP认证，2018-09，第2题。}\csp{CSP201809B}{买菜}。
 
@@ -3212,6 +3333,178 @@ int main() {
 \end{lstlisting}
 \end{minipage}\par
 
+
+\subsection{Z字形扫描}
+\textbf{真题 · 第3次CCF-CSP认证，2014-12，第2题。}\csp{CSP201412B}{Z字形扫描}。
+
+\noindent\textbf{题目与输入输出。}给定$n\times n$矩阵，按 Z 字形顺序输出全部$n^2$个元素：从左上角出发，沿斜线左右交替行进。输入$n$和矩阵，输出一行共$n^2$个整数，空格分隔。$1\le n\le500$，元素为不超过1000的正整数。
+
+\noindent\textbf{评测限制。}曙梦OJ当前时限2秒，内存256MB。
+
+\noindent\textbf{读题思路。}同一条斜线上的格子满足行号加列号相同，所以按$s=i+j$分组，$s$从$0$到$2n-2$。方向按$s$的奇偶交替：偶数斜线向右上走，奇数斜线向左下走。每条斜线的起点要按边界截断，行号取$\min(s,n-1)$。
+
+\noindent\textbf{做题思路与解答。}偶数$s$：令$r=\min(s,n-1)$，$c=s-r$，然后每步$r$减一、$c$加一，直到越界；奇数$s$反过来，令$c=\min(s,n-1)$，$r=s-c$，每步$c$减一、$r$加一。每个格子恰好被访问一次，方向与题目要求一致。
+\begin{tcolorbox}[samplebox,title={输入输出样例}]
+\textbf{样例输入}
+\begin{Sample}
+4
+1 5 3 9
+3 7 5 6
+9 4 6 4
+7 3 1 3
+\end{Sample}
+\tcblower
+\textbf{样例输出}
+\begin{Sample}
+1 5 3 9 7 3 9 5 4 7 3 6 6 4 1 3
+\end{Sample}
+\end{tcolorbox}
+
+\noindent\textbf{复杂度与边界。}时间$O(n^2)$，空间$O(n^2)$存矩阵。$n=1$时只输出一个数；第一个数前面不能多打印空格，用一个标志位控制分隔符。
+\par\noindent\begin{minipage}{\linewidth}
+\textbf{完整参考实现}\quad\texttt{73\_zscan.cpp}
+\begin{lstlisting}
+#include <cstdio>
+const int N = 505;
+int a[N][N];
+int main() {
+    int n; scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) scanf("%d", &a[i][j]);
+    bool first = true;
+    for (int s = 0; s <= 2 * n - 2; s++) {
+        if (s % 2 == 0) {
+            // Even diagonal: walk up-right.
+            int r = (s < n) ? s : n - 1;
+            int c = s - r;
+            for (; r >= 0 && c < n; r--, c++) {
+                if (!first) printf(" ");
+                printf("%d", a[r][c]);
+                first = false;
+            }
+        } else {
+            // Odd diagonal: walk down-left.
+            int c = (s < n) ? s : n - 1;
+            int r = s - c;
+            for (; c >= 0 && r < n; c--, r++) {
+                if (!first) printf(" ");
+                printf("%d", a[r][c]);
+                first = false;
+            }
+        }
+    }
+    printf("\n");
+    return 0;
+}
+\end{lstlisting}
+\end{minipage}\par
+
+\subsection{矩阵重塑（其二）}
+\textbf{真题 · 第34次CCF-CSP认证，2024-06，第2题。}\csp{CSP202406B}{矩阵重塑（其二）}。
+
+\noindent\textbf{题目与输入输出。}维护一个矩阵，支持三种操作：重塑成$p\times q$、转置、查询第$i$行$j$列。输入$n,m,t$与初始矩阵，随后$t$行操作：\texttt{1 p q}重塑、\texttt{2 0 0}转置、\texttt{3 i j}查询，查询结果逐行输出。$n\times m\le10^4$，$t\le10^5$，转置次数不超过100。
+
+\noindent\textbf{评测限制。}曙梦OJ当前时限1秒，内存512MB。
+
+\noindent\textbf{读题思路。}重塑不改变元素的先后顺序，只是换了一种分行方式，所以不必真的搬动数据，记下当前行数和列数即可。转置才需要真正重排。行数乘列数始终不超过$10^4$，转置最多100次，每次重排$10^4$个元素，总量可控。
+
+\noindent\textbf{做题思路与解答。}把矩阵按行摊平成一维数组。查询$(i,j)$就是下标$i\times cols+j$；重塑只改$rows,cols$；转置时把$(i,j)$搬到新位置$(j,i)$，即\texttt{buf[j*rows+i] = a[i*cols+j]}，完成后交换行列数。因为摊平顺序与重塑的读法一致，三种操作互不干扰。
+\begin{tcolorbox}[samplebox,title={输入输出样例}]
+\textbf{样例输入}
+\begin{Sample}
+3 2 3
+1 2
+3 4
+5 6
+3 0 1
+1 2 3
+3 1 2
+\end{Sample}
+\tcblower
+\textbf{样例输出}
+\begin{Sample}
+2
+6
+\end{Sample}
+\end{tcolorbox}
+\begin{tcolorbox}[samplebox,title={输入输出样例}]
+\textbf{样例输入}
+\begin{Sample}
+3 2 5
+1 2
+3 4
+5 6
+3 1 0
+2 0 0
+3 1 0
+1 3 2
+3 1 0
+\end{Sample}
+\tcblower
+\textbf{样例输出}
+\begin{Sample}
+3
+2
+5
+\end{Sample}
+\end{tcolorbox}
+
+\noindent\textbf{复杂度与边界。}查询$O(1)$，重塑$O(1)$，转置$O(nm)$；空间$O(nm)$。转置和重塑都可能把形状变成$m\times n$，但元素顺序不同，不能混用。
+\par\noindent\begin{minipage}{\linewidth}
+\textbf{完整参考实现}\quad\texttt{74\_reshape.cpp}
+\begin{lstlisting}
+#include <cstdio>
+const int MAXN = 10005;
+int a[MAXN], buf[MAXN];
+int main() {
+    int n, m, t; scanf("%d%d%d", &n, &m, &t);
+    int total = n * m;
+    for (int i = 0; i < total; i++) scanf("%d", &a[i]);
+    int rows = n, cols = m;
+    while (t--) {
+        int op, x, y; scanf("%d%d%d", &op, &x, &y);
+        if (op == 3) {
+            printf("%d\n", a[x * cols + y]);
+        } else if (op == 1) {
+            // Reshape keeps the reading order; only the shape changes.
+            rows = x; cols = y;
+        } else {
+            for (int i = 0; i < rows; i++)
+                for (int j = 0; j < cols; j++)
+                    buf[j * rows + i] = a[i * cols + j];
+            for (int i = 0; i < total; i++) a[i] = buf[i];
+            int tmp = rows; rows = cols; cols = tmp;
+        }
+    }
+    return 0;
+}
+\end{lstlisting}
+\end{minipage}\par
+
+\clearpage
+\subsection*{易错点清单}
+下面十四条都出在前面讲过的题里，每条注明了出处。做题时对照检查，比事后找 bug 省时间。
+
+\begin{longtable}{P{3cm}P{3.4cm}P{8.4cm}}
+\toprule 易错点 & 出现在 & 错法 → 改法\\\midrule
+\endfirsthead
+\toprule 易错点 & 出现在 & 错法 → 改法\\\midrule
+\endhead
+按$n$开数组 & \S3.17 稀疏向量 & $n\le10^9$，数组开不出来。改成只存非零项，两个有序表归并\\
+直接算$Q\times K^T$ & \S3.20 矩阵运算 & 会得到$10^8$个元素，内存爆。改成先算$K^TV$，只有$d\times d$\\
+枚举整个坐标平面 & \S3.14 寻宝 & 时限只有0.5秒，$L$可达$10^9$。改成只枚举有树的位置\\
+把指数减$k$ & \S3.18 因子化简 & $360,k=3$会算成6，正确是整项删除得8\\
+右、上边界取等 & \S3.19 画图 & 每块多算一行一列。循环条件用$x<x_2$、$y<y_2$\\
+闰年只判4的倍数 & \S3.21 日期计算 & 1900被当成闰年。要加“或能被400整除”\\
+只按次数排序 & \S3.16 数字排序 & 次数相同的顺序不定。第二级按值升序\\
+没统一大小写 & \S3.4 相似度计算 & 同一个词算成两个。先转小写再进集合\\
+窗口不裁剪 & \S3.2 邻域均值 & 边缘格子越界。横纵各取$\max$/$\min$裁到边界内\\
+差分端点搞反 & \S3.13 出行计划 & 区间左闭右开弄错，答案差一。先画数轴定端点\\
+二分判定不单调 & \S3.3 垦田计划 & 判定里塞了没证明的贪心。先想清“资源更多一定可行”\\
+中间量用int & \S3.3 垦田计划 & $c\times t$到$10^{14}$，int装不下。全程long long\\
+行末多打空格 & \S3.20 矩阵运算 & 每行最后一个数后面多一个空格。用\texttt{"\%lld\%c"}控制分隔\\
+取整方向写错 & \S3.7 机器人宿管指南 & 每天丢掉的是上取整个数。写$(t*k+99)/100$\\
+\bottomrule\end{longtable}
 
 % ===== second-teaching.tex =====
 \subsection{静态区间求和（教学例题）}
@@ -4568,7 +4861,7 @@ int main() {
 \Needspace{7\baselineskip}\section{练习题}
 下面按九个知识点分组，每组由易到难。先把每组第一题写熟，再练后面的变形；卡住了翻到「正文」列标注的小节看推导，弄明白再回来重写。
 
-\begin{longtable}{P{5.8cm}P{7.8cm}P{2cm}}
+\begin{longtable}{P{5.7cm}P{7.7cm}P{1.9cm}}
 \toprule 题目 & 技巧要点 & 正文\\\midrule
 \endfirsthead
 \toprule 题目 & 技巧要点 & 正文\\\midrule
