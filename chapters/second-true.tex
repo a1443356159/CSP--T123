@@ -1,7 +1,7 @@
 \clearpage
 \section{例题速看}
 \subsection*{题型总览}
-二十三道真题按解法归成八类。同一行里的题，入手的地方是一样的，遇到新题先在这里找位置。
+二十三道真题，按做法归了归类。同一行的题，下手的地方差不多。
 
 \begin{longtable}{P{2.8cm}P{6.2cm}P{6.2cm}}
 \toprule 类型 & 识别特征 & 真题\\\midrule
@@ -18,32 +18,14 @@
 背包与动态规划 & 从一组物品里选子集，凑出某个总和 & \hyperref[sub:shipping]{何以包邮？（202209-2）}、\hyperref[sub:feeding]{机器人饲养指南（202503-2）}\\
 \bottomrule\end{longtable}
 
-\subsection*{解法骨架}
-拿到新题先别急着写代码，先认出它是哪一类。认出来了，解法就有一半：同类题的骨架相通，改几个条件就能用。
+\subsection*{七种做法}
+第二题的做法翻来覆去就这几样。拿到题先花一分钟归类：归对了，往下怎么写基本就定了，剩下的只是把细节填对。
 
-下面七个骨架按出现频率排，从最常见的开始。数学类的技巧不成体系，散在各骨架里，最后收进一个工具箱。
+按考到的次数排，模拟和前缀和最多，其余几种依次往后。数学类的技巧不成体系，散在各题里，最后单独说一段。
 
-每个骨架给一段能直接抄的代码，末尾写清对应哪几道真题。看完就翻过去验证，对不上再回来。
+每种做法后面是一段可以直接抄的代码，末尾指出对应的真题。看完回头翻一遍，对不上就是没看懂。
 
-\textbf{骨架一：前缀和与差分}\par
-识别信号：反复问“某一段的和”，或者大量“把某一段整体加一个数”。\par
-三步：先把前缀数组算出来；查询时两个前缀相减；如果是区间修改，改用差分数组，最后扫一遍前缀还原。\par
-\begin{lstlisting}
-// 区间和：sum(a[l..r])
-for (int i = 1; i <= n; i++) pre[i] = pre[i-1] + a[i];
-long long s = pre[r] - pre[l-1];
-// 区间加：把 a[l..r] 全部加 v
-diff[l] += v; diff[r+1] -= v;
-for (int i = 1; i <= n; i++) diff[i] += diff[i-1];
-\end{lstlisting}
-为什么成立：区间和等于两个前缀之差，预处理一次，每次查询就降到常数时间。
-
-落点：\hyperref[sub:neighborhood]{\S3.2 邻域均值}（二维）、\hyperref[sub:nonzero]{\S3.12 非零段划分}、\hyperref[sub:travel]{\S3.13 出行计划}、\hyperref[sub:draw]{\S3.19 画图}（二维差分）。\par
-坑：二维要容斥，加减号容易错；窗口贴边时先裁剪再求和。
-
-等价写法：前缀和可用 \texttt{partial\_sum}（\texttt{<numeric>}）一次算完；差分没有标准库对应，仍要手写。
-
-\textbf{骨架二：模拟}\par
+\textbf{一、模拟}\par
 识别信号：题干给一套规则，让你按时间或步骤往下推。这类题不考算法，考的是把规则翻译准确。\par
 三步：把会变的状态写成数组或结构体；每一步只更新受影响的部分；最后统一统计或输出。\par
 \begin{lstlisting}
@@ -62,7 +44,25 @@ for (int day = 0; day < m; day++) {
 
 等价写法：这类题没有标准库替代；状态多时用 \texttt{vector} 存，不必写死数组大小。
 
-\textbf{骨架三：桶计数与多关键字排序}\par
+\textbf{二、前缀和与差分}\par
+识别信号：反复问“某一段的和”，或者大量“把某一段整体加一个数”。\par
+三步：先把前缀数组算出来；查询时两个前缀相减；如果是区间修改，改用差分数组，最后扫一遍前缀还原。\par
+\begin{lstlisting}
+// 区间和：sum(a[l..r])
+for (int i = 1; i <= n; i++) pre[i] = pre[i-1] + a[i];
+long long s = pre[r] - pre[l-1];
+// 区间加：把 a[l..r] 全部加 v
+diff[l] += v; diff[r+1] -= v;
+for (int i = 1; i <= n; i++) diff[i] += diff[i-1];
+\end{lstlisting}
+为什么成立：区间和等于两个前缀之差，预处理一次，每次查询就降到常数时间。
+
+落点：\hyperref[sub:neighborhood]{\S3.2 邻域均值}（二维）、\hyperref[sub:nonzero]{\S3.12 非零段划分}、\hyperref[sub:travel]{\S3.13 出行计划}、\hyperref[sub:draw]{\S3.19 画图}（二维差分）。\par
+坑：二维要容斥，加减号容易错；窗口贴边时先裁剪再求和。
+
+等价写法：前缀和可用 \texttt{partial\_sum}（\texttt{<numeric>}）一次算完；差分没有标准库对应，仍要手写。
+
+\textbf{三、桶计数与多关键字排序}\par
 识别信号：值域不大，要按出现次数或多个条件排序。\par
 三步：桶计数；只把出现过的值装进结构体；写严格比较函数，按第一关键字、第二关键字依次比。\par
 \begin{lstlisting}
@@ -78,7 +78,7 @@ bool less_record(const Record &a, const Record &b) {
 
 等价写法：用 \texttt{map} 计数，再倒进 \texttt{vector<pair<int,int> >} 用 lambda 排序，桶和比较函数都能省掉。
 
-\textbf{骨架四：双指针归并}\par
+\textbf{四、双指针归并}\par
 识别信号：两组数据各自有序，要求交、求内积、求差。\par
 三步：两个下标从头开始；谁小谁前进；相等时处理并同时前进。\par
 \begin{lstlisting}
@@ -96,7 +96,7 @@ while (i < a && j < b) {
 
 等价写法：纯求交可用 \texttt{set\_intersection}；带权内积仍要自己走一遍循环。
 
-\textbf{骨架五：二分答案}\par
+\textbf{五、二分答案}\par
 识别信号：问“最少要多少天”“最大能到多少”，而且给定一个答案能快速判断行不行。\par
 三步：写判定函数；确认它单调（答案变大一定更容易满足）；二分边界，注意取中点的写法。\par
 \begin{lstlisting}
@@ -114,7 +114,7 @@ while (lo <= hi) {
 
 等价写法：查找型二分直接用 \texttt{lower\_bound} 与 \texttt{upper\_bound}；二分答案没有现成函数，\texttt{check} 必须自己写。
 
-\textbf{骨架六：枚举与搜索}\par
+\textbf{六、枚举与搜索}\par
 识别信号：数据量小，或者状态空间有限；问“有多少种”“最少几步”。\par
 三步：先估操作次数，一千万以内可以放心枚举；能剪的枝先剪；求最少步数用 BFS，第一次到达就是最短。\par
 \begin{lstlisting}
@@ -137,7 +137,7 @@ while (head < tail) {
 
 等价写法：BFS 的队列用 \texttt{queue}，全排列用 \texttt{next\_permutation}（用前先排序）。
 
-\textbf{骨架七：背包与动态规划}\par
+\textbf{七、背包与动态规划}\par
 识别信号：从一堆物品里挑子集，让总和满足某个条件，求最大或最小。\par
 三步：定状态，一般 $dp[j]$ 表示容量 $j$ 下的最优值；定枚举顺序，01 背包容量逆序、完全背包正序；定初值。\par
 \begin{lstlisting}
@@ -154,7 +154,7 @@ for (int i = 1; i <= n; i++)
 
 等价写法：没有标准库替代；容量不确定时用 \texttt{vector<long long> dp(cap+1)} 动态开。
 
-\textbf{工具箱：数学}\par
+\textbf{附：数学}\par
 日期题：闰年判定加月份天数表；质因数题：试除到 $\sqrt{n}$，用 $p\le n/p$ 防溢出；矩阵题：先看乘法顺序能不能换，避免造出 $n\times n$ 的中间矩阵。落点：\hyperref[sub:date]{\S3.21 日期计算}、\hyperref[sub:factor]{\S3.18 因子化简}、\hyperref[sub:matrix]{\S3.20 矩阵运算}。
 
 \subsection{买菜}\label{sub:buy}
