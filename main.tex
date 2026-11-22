@@ -1882,14 +1882,14 @@ insert返回的second表示是否插入了新值。查询、插入、删除平�
 \clearpage
 \Needspace{7\baselineskip}\section{例题速看}
 \subsection*{题型总览}
-下面二十三道真题按解法分成八类。拿到新题先判断它落在哪一类：同类题目的骨架是相通的，先套熟悉的骨架，套不上再退回暴力。第一遍按类别读，第二遍按场次从新到旧做，越新的题越接近现在的难度。
+二十三道真题按解法归成八类。同一行里的题，入手的地方是一样的，遇到新题先在这里找位置。
 
 \begin{longtable}{P{2.8cm}P{6.2cm}P{6.2cm}}
 \toprule 类型 & 识别特征 & 真题\\\midrule
 \endfirsthead
 \toprule 类型 & 识别特征 & 真题\\\midrule
 \endhead
-模拟 & 按时间、规则或固定顺序逐步推进 & 买菜（201809-2）、风险人群筛查（202009-2）、字符串变换（202409-2）、机器人宿管指南（202605-2）、Z 字形扫描（201412-2）、矩阵重塑（202406-2）\\
+模拟 & 按时间、规则或固定顺序逐步推进 & 买菜（201809-2）、风险人群筛查（202009-2）、字符串变换（202409-2）、机器人宿管指南（202605-2）、Z字形扫描（201412-2）、矩阵重塑（202406-2）\\
 前缀和与差分 & 反复问区间和，或大量区间加减 & 邻域均值（202104-2）、梦境巡查（202412-2）、非零段划分（202109-2）、出行计划（202203-2）、画图（201409-2）\\
 排序与查找 & 要按多个关键字排，或按坐标快速定位 & 数字排序（201503-2）、回收站选址（201912-2）\\
 双指针与归并 & 两组有序数据求交集或内积 & 相似度计算（202403-2）、稀疏向量（202006-2）\\
@@ -1900,7 +1900,11 @@ insert返回的second表示是否插入了新值。查询、插入、删除平�
 \bottomrule\end{longtable}
 
 \subsection*{解法骨架}
-总览把题目分成八类，前七类各对应一个骨架，数学那一类归入最后的工具箱。每个骨架给识别信号、三步做法、可抄的代码和真题落点；看完骨架就去读对应的例题。
+拿到新题先别急着写代码，先认出它是哪一类。认出来了，解法就有一半：同类题的骨架相通，改几个条件就能用。
+
+下面七个骨架按出现频率排，从最常见的开始。数学类的技巧不成体系，散在各骨架里，最后收进一个工具箱。
+
+每个骨架给一段能直接抄的代码，末尾写清对应哪几道真题。看完就翻过去验证，对不上再回来。
 
 \textbf{骨架一：前缀和与差分}\par
 识别信号：反复问“某一段的和”，或者大量“把某一段整体加一个数”。\par
@@ -2078,7 +2082,7 @@ for (int i = 1; i <= n; i++)
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}两个指针各前进至多n次，时间$O(n)$，数组空间$O(n)$。样例中正时长交集是$[2,3]$、$[5,6]$、$[10,11]$，总长3。建议用时30分钟。
+\noindent\textbf{复杂度与边界。}两个指针各前进至多n次，时间$O(n)$，数组空间$O(n)$。样例中正时长交集是$[2,3]$、$[5,6]$、$[10,11]$，总长3。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{40\_intervals.cpp}
 \begin{lstlisting}
@@ -2129,7 +2133,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}预处理和全部查询均为$O(n^2)$，空间$O(n^2)$。0行0列作为哨兵；r大于图像边长时，裁剪仍正确。建议用时30分钟。
+\noindent\textbf{复杂度与边界。}预处理和全部查询均为$O(n^2)$，空间$O(n^2)$。0行0列作为哨兵；r大于图像边长时，裁剪仍正确。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{42\_neighborhood.cpp}
 \begin{lstlisting}
@@ -2203,7 +2207,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(n\log\max t_i)$，空间$O(n)$。没有资源时答案为最大原耗时；资源很多时也不能小于k。建议用时45分钟。
+\noindent\textbf{复杂度与边界。}时间$O(n\log\max t_i)$，空间$O(n)$。没有资源时答案为最大原耗时；资源很多时也不能小于k。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{56\_farming.cpp}
 \begin{lstlisting}
@@ -2274,7 +2278,7 @@ PICOTE PAR LES BLES FOULER LHERBE MENUE
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}设词长上界为W，平均时间$O((n+m)W)$，空间与不同词数u成正比；哈希冲突严重时性能会退化，不提供最坏常数时间保证。reserve预留容量降低扩容次数，不能保证没有碰撞。建议用时30分钟。
+\noindent\textbf{复杂度与边界。}设词长上界为W，平均时间$O((n+m)W)$，空间与不同词数u成正比；哈希冲突严重时性能会退化，不提供最坏常数时间保证。reserve预留容量降低扩容次数，不能保证没有碰撞。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{57\_similarity.cpp}
 \begin{lstlisting}
@@ -2338,7 +2342,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(nm)$，空间$O(n+m)$。第二组样例中先吃3再吃1只有101，而两次吃2得120，直接说明贪心会失败。建议用时45分钟。
+\noindent\textbf{复杂度与边界。}时间$O(nm)$，空间$O(n+m)$。第二组样例中先吃3再吃1只有101，而两次吃2得120，直接说明贪心会失败。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{44\_feeding.cpp}
 \begin{lstlisting}
@@ -2401,7 +2405,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(n)$，空间$O(n)$。检查b本来就是0和巨额补给位于中间的情况。建议用时45分钟。
+\noindent\textbf{复杂度与边界。}时间$O(n)$，空间$O(n)$。检查b本来就是0和巨额补给位于中间的情况。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{45\_dream.cpp}
 \begin{lstlisting}
@@ -2463,7 +2467,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(m\log 10^9)$，空间$O(1)$。0作为可行哨兵，题面保证最终答案为正。第m天可以恰好剩0，不要求还能吃第m+1天。建议用时30分钟。
+\noindent\textbf{复杂度与边界。}时间$O(m\log 10^9)$，空间$O(1)$。0作为可行哨兵，题面保证最终答案为正。第m天可以恰好剩0，不要求还能吃第m+1天。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{46\_dorm.cpp}
 \begin{lstlisting}
@@ -2528,7 +2532,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}字符表用128项覆盖ASCII；时间$O(128\log K+m|s|\log K)$，空间$O(128\log K+|s|)$。输入的两个\#是包装符号，不参与变换。建议用时30分钟。
+\noindent\textbf{复杂度与边界。}字符表用128项覆盖ASCII；时间$O(128\log K+m|s|\log K)$，空间$O(128\log K+|s|)$。输入的两个\#是包装符号，不参与变换。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{47\_transform.cpp}
 \begin{lstlisting}
@@ -2603,7 +2607,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(n^2)$，空间$O(n^2)$，每格最多一次入队。n=1或2时可能完全没有合法马步；答案仍包含起点。建议用时30分钟。
+\noindent\textbf{复杂度与边界。}时间$O(n^2)$，空间$O(n^2)$，每格最多一次入队。n=1或2时可能完全没有合法马步；答案仍包含起点。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{48\_knight.cpp}
 \begin{lstlisting}
@@ -2686,7 +2690,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(n\log n)$，空间$O(n)$。输入坐标绝对值至多$10^9$，加减1仍在int范围内；n为1时输出五个0。建议用时30分钟。
+\noindent\textbf{复杂度与边界。}时间$O(n\log n)$，空间$O(n)$。输入坐标绝对值至多$10^9$，加减1仍在int范围内；n为1时输出五个0。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{58\_recycle.cpp}
 \begin{lstlisting}
@@ -2741,7 +2745,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(nt)$，额外空间$O(1)$。已经确定逗留后仍须读取剩余坐标，否则下个人输入错位。建议用时30分钟。
+\noindent\textbf{复杂度与边界。}时间$O(nt)$，额外空间$O(1)$。已经确定逗留后仍须读取剩余坐标，否则下个人输入错位。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{59\_risk.cpp}
 \begin{lstlisting}
@@ -2802,7 +2806,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(n+V)$，V=$10^4$，空间$O(V)$。数组全0时答案0；为$A_i+1$处预留容量。建议用时45分钟。
+\noindent\textbf{复杂度与边界。}时间$O(n+V)$，V=$10^4$，空间$O(V)$。数组全0时答案0；为$A_i+1$处预留容量。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{60\_nonzero.cpp}
 \begin{lstlisting}
@@ -2858,7 +2862,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(n+m+V)$，V=$2\times10^5$，空间$O(V)$。右端为负或裁剪后左端大于右端时跳过；r+1必须有空间。建议用时45分钟。
+\noindent\textbf{复杂度与边界。}时间$O(n+m+V)$，V=$2\times10^5$，空间$O(V)$。右端为负或裁剪后左端大于右端时跳过；r+1必须有空间。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{61\_travel.cpp}
 \begin{lstlisting}
@@ -2929,7 +2933,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(n^2+S^2)$，空间$O(n+S^2)$。代码严格按题面$B[S-i][j]$的输入下标存储；不额外转置。建议用时45分钟。
+\noindent\textbf{复杂度与边界。}时间$O(n^2+S^2)$，空间$O(n+S^2)$。代码严格按题面$B[S-i][j]$的输入下标存储；不额外转置。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{62\_treasure.cpp}
 \begin{lstlisting}
@@ -3003,7 +3007,7 @@ int main() {
 
 \noindent\textbf{样例推演。}样例 1：四本书共230元，两本组合里$20+90=110$刚够线，其余$20+60=80$、$60+60=120$、$90+60=150$，三本最少170，所以答案是110。样例 2：三本书15、40、30，单独买30元那本已经达到包邮线，所以答案是30。
 
-\noindent\textbf{复杂度与边界。}时间$O(nS)$，空间$O(S)$。重复价格仍代表不同书，不能去重；全部购买可行保证扫描能找到答案。建议用时45分钟。
+\noindent\textbf{复杂度与边界。}时间$O(nS)$，空间$O(S)$。重复价格仍代表不同书，不能去重；全部购买可行保证扫描能找到答案。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{63\_shipping.cpp}
 \begin{lstlisting}
@@ -3051,7 +3055,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}计数$O(n)$，排序$O(u\log u)$，u是不同值的个数，$u\le1001$；空间$O(u)$。n=1时只输出一行；全部数字相同时只有一条记录。建议用时20分钟。
+\noindent\textbf{复杂度与边界。}计数$O(n)$，排序$O(u\log u)$，u是不同值的个数，$u\le1001$；空间$O(u)$。n=1时只输出一行；全部数字相同时只有一条记录。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{69\_sortcount.cpp}
 \begin{lstlisting}
@@ -3116,7 +3120,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(a+b)$，空间$O(a+b)$，与完整向量长度n无关。若改成映射也能做，但已有有序性时双指针更简单。建议用时25分钟。
+\noindent\textbf{复杂度与边界。}时间$O(a+b)$，空间$O(a+b)$，与完整向量长度n无关。若改成映射也能做，但已有有序性时双指针更简单。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{41\_sparse.cpp}
 \begin{lstlisting}
@@ -3167,7 +3171,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}最坏时间$O(q\sqrt{\max n})$，空间$O(1)$。答案初值为1，覆盖所有因子被删除的情况。建议用时25分钟。
+\noindent\textbf{复杂度与边界。}最坏时间$O(q\sqrt{\max n})$，空间$O(1)$。答案初值为1，覆盖所有因子被删除的情况。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{43\_factor.cpp}
 \begin{lstlisting}
@@ -3216,7 +3220,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(n\cdot100^2)$，最坏约$10^6$；空间$O(100^2)$。坐标能取到100，下标范围是0到100，数组长度要开到101。$x_1=x_2$或$y_1=y_2$时面积为0，循环体不执行。建议用时20分钟。
+\noindent\textbf{复杂度与边界。}时间$O(n\cdot100^2)$，最坏约$10^6$；空间$O(100^2)$。坐标能取到100，下标范围是0到100，数组长度要开到101。$x_1=x_2$或$y_1=y_2$时面积为0，循环体不执行。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{70\_draw.cpp}
 \begin{lstlisting}
@@ -3280,7 +3284,7 @@ int main() {
 
 \noindent\textbf{样例推演。}先算$M=K^TV$，得$\begin{pmatrix}40&20\\40&20\end{pmatrix}$。第一行$(1,2)$乘$M$得$(120,60)$，再乘$W_1=4$，结果是$(480,240)$。第二行$W_2=0$，整行归零。第三行$(5,6)$乘$M$得$(440,220)$，乘$-5$后是$(-2200,-1100)$。
 
-\noindent\textbf{复杂度与边界。}时间$O(nd^2)$，约$4\times10^6$次乘加；空间$O(nd)$。输出每行d个数，行末不能多打空格。建议用时45分钟。
+\noindent\textbf{复杂度与边界。}时间$O(nd^2)$，约$4\times10^6$次乘加；空间$O(nd)$。输出每行d个数，行末不能多打空格。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{71\_matrix.cpp}
 \begin{lstlisting}
@@ -3351,7 +3355,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(12)$，空间$O(1)$。1900能被100整除但不能被400整除，不是闰年；2000能被400整除，是闰年。这两组正好覆盖闰年规则的两个分支。建议用时20分钟。
+\noindent\textbf{复杂度与边界。}时间$O(12)$，空间$O(1)$。1900能被100整除但不能被400整除，不是闰年；2000能被400整除，是闰年。这两组正好覆盖闰年规则的两个分支。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{72\_date.cpp}
 \begin{lstlisting}
@@ -3378,7 +3382,7 @@ int main() {
 \subsection{Z字形扫描}
 \textbf{真题 · 第3次CCF-CSP认证，2014-12，第2题。}\csp{CSP201412B}{Z字形扫描}。
 
-\noindent\textbf{题目与输入输出。}给定$n\times n$矩阵，按 Z 字形顺序输出全部$n^2$个元素：从左上角出发，沿斜线左右交替行进。输入$n$和矩阵，输出一行共$n^2$个整数，空格分隔。$1\le n\le500$，元素为不超过1000的正整数。
+\noindent\textbf{题目与输入输出。}给定$n\times n$矩阵，按Z字形顺序输出全部$n^2$个元素：从左上角出发，沿斜线左右交替行进。输入$n$和矩阵，输出一行共$n^2$个整数，空格分隔。$1\le n\le500$，元素为不超过1000的正整数。
 
 \noindent\textbf{评测限制。}曙梦OJ当前时限2秒，内存256MB。
 
@@ -3401,7 +3405,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}时间$O(n^2)$，空间$O(n^2)$存矩阵。$n=1$时只输出一个数；第一个数前面不能多打印空格，用一个标志位控制分隔符。建议用时25分钟。
+\noindent\textbf{复杂度与边界。}时间$O(n^2)$，空间$O(n^2)$存矩阵。$n=1$时只输出一个数；第一个数前面不能多打印空格，用一个标志位控制分隔符。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{73\_zscan.cpp}
 \begin{lstlisting}
@@ -3490,7 +3494,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 
-\noindent\textbf{复杂度与边界。}查询$O(1)$，重塑$O(1)$，转置$O(nm)$；空间$O(nm)$。转置和重塑都可能把形状变成$m\times n$，但元素顺序不同，不能混用。建议用时25分钟。
+\noindent\textbf{复杂度与边界。}查询$O(1)$，重塑$O(1)$，转置$O(nm)$；空间$O(nm)$。转置和重塑都可能把形状变成$m\times n$，但元素顺序不同，不能混用。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{74\_reshape.cpp}
 \begin{lstlisting}
