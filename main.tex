@@ -1880,8 +1880,9 @@ insert返回的second表示是否插入了新值。查询、插入、删除平�
 
 % ===== second-true.tex =====
 \clearpage
+\hypersetup{bookmarksdepth=3}
 \Needspace{7\baselineskip}\section{例题速看}
-\subsection*{题型总览}
+\subsection*{题型总览}\pdfbookmark[2]{题型总览}{bm:overview}
 二十三道真题，按做法归了归类。同一行的题，下手的地方差不多。
 
 \begin{longtable}{P{2.8cm}P{6.2cm}P{6.2cm}}
@@ -1899,7 +1900,7 @@ insert返回的second表示是否插入了新值。查询、插入、删除平�
 背包与动态规划 & 从一组物品里选子集，凑出某个总和 & \hyperref[sub:shipping]{何以包邮？（202209-2）}、\hyperref[sub:feeding]{机器人饲养指南（202503-2）}\\
 \bottomrule\end{longtable}
 
-\subsection*{七种做法}
+\subsection*{七种做法}\pdfbookmark[2]{七种做法}{bm:ways}
 第二题的做法翻来覆去就这几样。拿到题先花一分钟归类：归对了，往下怎么写基本就定了，剩下的只是把细节填对。
 
 按考到的次数排，模拟和前缀和最多，其余几种依次往后。数学类的技巧不成体系，散在各题里，最后单独说一段。
@@ -3527,7 +3528,7 @@ int main() {
 \end{minipage}\par
 
 \clearpage
-\subsection*{易错点清单}
+\subsection*{易错点清单}\pdfbookmark[2]{易错点清单}{bm:pitfalls}
 下面十四条都出在前面讲过的题里，每条注明了出处。做题时对照检查，比事后找 bug 省时间。
 
 \begin{longtable}{P{3cm}P{3.4cm}P{8.4cm}}
@@ -3550,6 +3551,7 @@ int main() {
 行末多打空格 & \hyperref[sub:matrix]{\S3.20 矩阵运算} & 每行最后一个数后面多一个空格。用\texttt{"\%lld\%c"}控制分隔\\
 取整方向写错 & \hyperref[sub:dorm]{\S3.7 机器人宿管指南} & 每天丢掉的是上取整个数。写$(t*k+99)/100$\\
 \bottomrule\end{longtable}
+\hypersetup{bookmarksdepth=1}
 
 % ===== second-teaching.tex =====
 \subsection{静态区间求和（教学例题）}
