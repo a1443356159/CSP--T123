@@ -1,13 +1,56 @@
+\clearpage
 \section{练习题}
-\begin{longtable}{P{5cm}P{9cm}}
-\toprule 练习题型 & 做题链接\\\midrule
-一维前缀和 & \prob{P8218} 求区间和\\
-区间差分 & \prob{P2367} 语文成绩\\
-二分查找 & \prob{P2249} 查找\\
-二分答案与贪心判定 & \prob{P2678} 跳石头\\
-双指针与重复计数 & \prob{P1102} A-B数对\\
-区间选择贪心 & \prob{P1803} 凌乱的yyy / 线段覆盖\\
-DFS与回溯 & \prob{P1706} 全排列问题\\
-01背包 & \prob{P1048} 采药\\
-多重背包 & \prob{P1776} 宝物筛选\\
+下面按九个知识点分组，每组由易到难。先把每组第一题写熟，再练后面的变形；卡住了翻到「正文」列标注的小节看推导，弄明白再回来重写。
+
+题目前的星号是洛谷评级：$\star$ 普及-，$\star\star$ 普及/提高-，$\star\star\star$ 普及+/提高及以上。
+
+\begin{longtable}{P{6cm}P{7.6cm}P{1.8cm}}
+\toprule 题目 & 技巧要点 & 正文\\\midrule
+\endfirsthead
+\toprule 题目 & 技巧要点 & 正文\\\midrule
+\endhead
+\multicolumn{3}{l}{\textbf{前缀和}}\\
+$\star$ \prob{P8218} 求区间和 & 一维模板：预处理前缀数组，查询$O(1)$ & \S1.1\\
+$\star$ \prob{P2004} 领地选择 & 二维前缀和：容斥求子矩形和 & \S1.1\\
+$\star$ \prob{P3131} Subsequences Summing to Sevens S & 前缀和取模：余数相同则区间和能被7整除 & \S1.1\\
+\multicolumn{3}{l}{\textbf{差分}}\\
+$\star$ \prob{P2367} 语文成绩 & 一维差分：区间加，最后一遍前缀还原 & \S1.2\\
+$\star$ \prob{P3397} 地毯 & 二维差分：修改四个角，最后做二维前缀 & \S1.2\\
+$\star\star\star$ \prob{P4552} IncDec Sequence & 差分配对：正负差分配对，求最少操作数 & \S1.2\\
+\multicolumn{3}{l}{\textbf{二分}}\\
+$\star$ \prob{P2249} 查找 & 手写lower\_bound：边界收缩与相等处理 & \S1.3\\
+$\star\star$ \prob{P2678} 跳石头 & 二分答案加贪心判定：判定函数必须单调 & \S1.3\\
+$\star\star$ \prob{P1182} 数列分段 Section II & 二分答案：最小化最大值 & \S1.3\\
+$\star$ \prob{P1024} 一元三次方程求解 & 实数二分：精度与迭代次数 & \S1.3\\
+\multicolumn{3}{l}{\textbf{双指针}}\\
+$\star$ \prob{P1102} A-B数对 & 排序后同向双指针，重复元素要计数 & \S1.4\\
+$\star$ \prob{P1638} 逛画展 & 滑动窗口加计数，看清窗口何时收缩 & \S1.4\\
+\multicolumn{3}{l}{\textbf{贪心}}\\
+$\star$ \prob{P1803} 凌乱的yyy / 线段覆盖 & 按右端点排序，能选就选 & \S1.5\\
+$\star$ \prob{P1223} 排队接水 & 交换论证：短作业优先 & \S1.5\\
+$\star\star$ \prob{P1090} 合并果子 & 每次取最小两堆，用堆维护 & \S1.5\\
+\multicolumn{3}{l}{\textbf{基础数学}}\\
+$\star$ \prob{P1029} 最大公约数和最小公倍数问题 & gcd与lcm的关系，枚举约数 & \S1.6\\
+$\star$ \prob{P1075} 质因数分解 & 试除到$\sqrt{n}$，用$p\le n/p$防溢出 & \S1.6\\
+$\star$ \prob{P1226} 【模板】快速幂 & 指数二进制拆分，边乘边取模 & \S1.6\\
+\multicolumn{3}{l}{\textbf{搜索}}\\
+$\star$ \prob{P1706} 全排列问题 & DFS回溯加used数组，返回时撤销 & \S1.7\\
+$\star\star$ \prob{P1219} 八皇后 & 剪枝：列与两条对角线同时标记 & \S1.7\\
+$\star$ \prob{P1036} 选数 & 组合枚举加素数判定 & \S1.7\\
+$\star$ \prob{P1443} 马的遍历 & BFS按层扩展，dist初值$-1$ & \S1.7\\
+\multicolumn{3}{l}{\textbf{动态规划}}\\
+$\star$ \prob{P1216} 数字三角形 & 线性DP，自底向上省一维空间 & \S1.8\\
+$\star$ \prob{P1115} 最大子段和 & 以$i$结尾的最大和，变负就重新开始 & \S1.8\\
+$\star$ \prob{B3637} 最长上升子序列 & 先写$O(n^2)$，再换$O(n\log n)$做法 & \S1.8\\
+$\star\star\star$ \prob{P1439} 两个排列的最长公共子序列 & LCS转LIS：把第二个排列映射成下标 & \S1.8\\
+\multicolumn{3}{l}{\textbf{背包}}\\
+$\star$ \prob{P1048} 采药 & 01背包：容量逆序枚举 & \S1.9\\
+$\star$ \prob{P1060} 开心的金明 & 01背包变式：价值等于价格乘重要度 & \S1.9\\
+$\star$ \prob{P1616} 疯狂的采药 & 完全背包：容量正序枚举 & \S1.9\\
+$\star\star\star$ \prob{P1776} 宝物筛选 & 多重背包：二进制拆分 & \S1.9\\
+$\star$ \prob{P1164} 小A点菜 & 计数型背包：方案数累加 & \S1.9\\
+\multicolumn{3}{l}{\textbf{补充真题（曙梦OJ）}}\\
+\csp{CSP202512B}{数字变换} & 枚举全部$2^9$个输入，逐个验证映射结果 & --\\
+\csp{CSP202603B}{机器人项目管理} & 灵活型按性价比贪心，普通型01背包 & \S1.9\\
+\csp{CSP202609B}{流程规划（其二）} & 标准差平方和作容量，01背包求最大收益 & \S1.9\\
 \bottomrule\end{longtable}

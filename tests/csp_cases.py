@@ -194,4 +194,81 @@ def make_cases(root):
                   ''.join(f'{i} 100\n' for i in range(1,size+1))*2,'5000000000'))
     fixed.append(('60_nonzero','500000\n'+' '.join(['10000','0']*250000),'250000'))
     fixed.append(('56_farming','100000 1 1\n'+'100000 100000\n'*100000,'100000'))
+    fixed.extend([
+        ('69_sortcount','1\n0\n','0 1'),
+        ('70_draw','1\n0 0 0 5\n','0'),
+        ('71_matrix','1 1\n-3\n4\n5\n-2\n','120'),
+        ('72_date','1900\n365\n','12\n31'),
+    ])
+    for _ in range(12):
+        n=rng.randint(1,20);a=[rng.randrange(11) for _ in range(n)]
+        cnt={}
+        for x in a:cnt[x]=cnt.get(x,0)+1
+        add('69_sortcount',f'{n}\n'+' '.join(map(str,a)),
+            '\n'.join(f'{v} {c}' for v,c in sorted(cnt.items(),key=lambda kv:(-kv[1],kv[0]))))
+        k=rng.randint(1,5);rects=[]
+        for i in range(k):
+            x1,x2=sorted([rng.randrange(9),rng.randrange(9)])
+            y1,y2=sorted([rng.randrange(9),rng.randrange(9)])
+            rects.append((x1,y1,x2,y2))
+        cells={(x,y) for x1,y1,x2,y2 in rects for x in range(x1,x2) for y in range(y1,y2)}
+        add('70_draw',f'{k}\n'+'\n'.join(' '.join(map(str,r)) for r in rects),len(cells))
+        n,d=rng.randint(1,4),rng.randint(1,3)
+        q=[[rng.randint(-5,5) for j in range(d)] for i in range(n)]
+        kk=[[rng.randint(-5,5) for j in range(d)] for i in range(n)]
+        vv=[[rng.randint(-5,5) for j in range(d)] for i in range(n)]
+        w=[rng.randint(-5,5) for i in range(n)]
+        out=[]
+        for i in range(n):
+            row=[]
+            for b in range(d):
+                s=sum(q[i][a]*sum(kk[t][a]*vv[t][b] for t in range(n)) for a in range(d))
+                row.append(s*w[i])
+            out.append(' '.join(map(str,row)))
+        add('71_matrix',f'{n} {d}\n'+'\n'.join(' '.join(map(str,r)) for r in q+kk+vv)+'\n'+' '.join(map(str,w)),
+            '\n'.join(out))
+        y=rng.choice([1900,1901,1999,2000,2004,2015]);day=rng.randint(1,365)
+        leap_year=y%400==0 or (y%4==0 and y%100!=0)
+        month_days=[31,29 if leap_year else 28,31,30,31,30,31,31,30,31,30,31]
+        month=1;left=day
+        while left>month_days[month-1]:left-=month_days[month-1];month+=1
+        add('72_date',f'{y}\n{day}\n',f'{month}\n{left}')
+
+    for _ in range(12):
+        n=rng.randint(1,5)
+        grid=[[rng.randint(1,9) for j in range(n)] for i in range(n)]
+        order=[]
+        for s in range(2*n-1):
+            if s%2==0:
+                r=min(s,n-1); c=s-r
+                while r>=0 and c<n:
+                    order.append(grid[r][c]); r-=1; c+=1
+            else:
+                c=min(s,n-1); r=s-c
+                while c>=0 and r<n:
+                    order.append(grid[r][c]); c-=1; r+=1
+        add('73_zscan',f'{n}\n'+'\n'.join(' '.join(map(str,row)) for row in grid),' '.join(map(str,order)))
+        rows,cols=rng.randint(1,4),rng.randint(1,4)
+        total=rows*cols
+        flat=[rng.randint(-9,9) for i in range(total)]
+        lines=[f'{rows} {cols} 6','\n'.join(' '.join(map(str,flat[i*cols:(i+1)*cols])) for i in range(rows))]
+        ops=[]; out=[]
+        for _ in range(6):
+            kind=rng.choice(['q','q','t','r'])
+            if kind=='q':
+                i=rng.randrange(rows); j=rng.randrange(cols)
+                ops.append(f'3 {i} {j}'); out.append(str(flat[i*cols+j]))
+            elif kind=='t':
+                ops.append('2 0 0')
+                buf=[0]*total
+                for i in range(rows):
+                    for j in range(cols):
+                        buf[j*rows+i]=flat[i*cols+j]
+                flat=buf; rows,cols=cols,rows
+            else:
+                divisors=[x for x in range(1,total+1) if total%x==0]
+                p_rows=rng.choice(divisors); p_cols=total//p_rows
+                ops.append(f'1 {p_rows} {p_cols}'); rows,cols=p_rows,p_cols
+        add('74_reshape',lines[0]+'\n'+lines[1]+'\n'+'\n'.join(ops),'\n'.join(out))
+
     return fixed,random_cases

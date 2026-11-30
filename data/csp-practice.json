@@ -605,6 +605,104 @@
           "output": "0102030405060708\n090a000102030405\n060708090a0b0c0d\n0e0f010203040506\n0708090a0b0c0d0e\n0f01020304050607\n08090a0b0c0d0e0f\n0102030405060708\n090a0b0c0d0e0f0d\n0e0f0d0e0f0d0e0f\n0d0e0f0d0e0f0d0e\n0f0d0e0f0d0e0f0d\n0e0f0d0e0f0d0e0f\n0d0e0f0d0e0f0d0e\n0f0d0e0f0d0e0f0d\n0e02030405060708\n"
         }
       ]
+    },
+    {
+      "pid": "CSP201409B",
+      "title": "画图",
+      "session": 2,
+      "date": "2014-09",
+      "url": "https://oj.shumeng.tech/p/CSP201409B",
+      "program": "70_draw.cpp",
+      "verified": "2026-11-21",
+      "samples": [
+        {
+          "input": "2\n1 1 4 4\n2 3 6 5\n",
+          "output": "15\n"
+        }
+      ]
+    },
+    {
+      "pid": "CSP201503B",
+      "title": "数字排序",
+      "session": 4,
+      "date": "2015-03",
+      "url": "https://oj.shumeng.tech/p/CSP201503B",
+      "program": "69_sortcount.cpp",
+      "verified": "2026-11-21",
+      "samples": [
+        {
+          "input": "12\n5 2 3 3 1 3 4 2 5 2 3 5\n",
+          "output": "3 4\n2 3\n5 3\n1 1\n4 1\n"
+        }
+      ]
+    },
+    {
+      "pid": "CSP201509B",
+      "title": "日期计算",
+      "session": 5,
+      "date": "2015-09",
+      "url": "https://oj.shumeng.tech/p/CSP201509B",
+      "program": "72_date.cpp",
+      "verified": "2026-11-21",
+      "samples": [
+        {
+          "input": "2015\n80\n",
+          "output": "3\n21\n"
+        },
+        {
+          "input": "2000\n40\n",
+          "output": "2\n9\n"
+        }
+      ]
+    },
+    {
+      "pid": "CSP202305B",
+      "title": "矩阵运算",
+      "session": 30,
+      "date": "2023-05",
+      "url": "https://oj.shumeng.tech/p/CSP202305B",
+      "program": "71_matrix.cpp",
+      "verified": "2026-11-21",
+      "samples": [
+        {
+          "input": "3 2\n1 2\n3 4\n5 6\n10 10\n-20 -20\n30 30\n6 5\n4 3\n2 1\n4 0 -5\n",
+          "output": "480 240\n0 0\n-2200 -1100\n"
+        }
+      ]
+    },
+    {
+      "pid": "CSP201412B",
+      "title": "Z字形扫描",
+      "session": 3,
+      "date": "2014-12",
+      "url": "https://oj.shumeng.tech/p/CSP201412B",
+      "program": "73_zscan.cpp",
+      "verified": "2026-11-22",
+      "samples": [
+        {
+          "input": "4\n1 5 3 9\n3 7 5 6\n9 4 6 4\n7 3 1 3\n",
+          "output": "1 5 3 9 7 3 9 5 4 7 3 6 6 4 1 3\n"
+        }
+      ]
+    },
+    {
+      "pid": "CSP202406B",
+      "title": "矩阵重塑（其二）",
+      "session": 34,
+      "date": "2024-06",
+      "url": "https://oj.shumeng.tech/p/CSP202406B",
+      "program": "74_reshape.cpp",
+      "verified": "2026-11-22",
+      "samples": [
+        {
+          "input": "3 2 3\n1 2\n3 4\n5 6\n3 0 1\n1 2 3\n3 1 2\n",
+          "output": "2\n6\n"
+        },
+        {
+          "input": "3 2 5\n1 2\n3 4\n5 6\n3 1 0\n2 0 0\n3 1 0\n1 3 2\n3 1 0\n",
+          "output": "3\n2\n5\n"
+        }
+      ]
     }
   ]
 }
