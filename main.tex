@@ -40,7 +40,7 @@
 \newcommand{\important}[1]{\par\noindent\textbf{#1}\par}
 \title{\textbf{CCF-CSP 前三题备考讲义}}
 \author{第一题：基础实现\quad 第二题：工具与算法\quad 第三题：综合模拟}
-\date{2026年11月21日}
+\date{2026年12月6日}
 \expandafter\def\csname cspurl@CSP201709A\endcsname{https://www.acwing.com/problem/content/3250/}
 \expandafter\def\csname csplabel@CSP201709A\endcsname{AcWing}
 \expandafter\def\csname cspurl@CSP201803A\endcsname{https://www.acwing.com/problem/content/3260/}
@@ -1583,6 +1583,37 @@ ways使用long long。物品在外、容量正序，统计不限次数的组合�
 \Needspace{7\baselineskip}\section{STL}
 STL是C++标准库中的容器与算法。算法头文件为\texttt{<algorithm>}，容器头文件通常与名称相同，例如\texttt{<vector>}、\texttt{<map>}；priority\_queue使用\texttt{<queue>}，pair使用\texttt{<utility>}。以下接口使用std前缀，按C++17编译。
 
+\Needspace{16\baselineskip}\subsection{先按需求选择工具}
+\label{sec:stl-selection}
+读题时先写出需要保存什么、经常执行什么操作，再检查以下四点：
+\begin{enumerate}
+\item \textbf{规模：}共有多少条数据、多少次操作？值域能否直接作为数组下标？
+\item \textbf{重复：}相同值只保留一个，还是每次出现都要计入？
+\item \textbf{顺序：}需要下标、原输入顺序、按值排序，还是只需查询是否存在？
+\item \textbf{操作：}数据一次读完后查询，还是交替插入、删除和查询？每次只取最值，还是要找某个值的前驱后继？
+\end{enumerate}
+
+下表中，$n$是总数据量，$m$是当前保存的元素或不同键的数量，$V$是可直接编号的值域大小。先按主要操作选工具，再按实际次数估算总时间；字符串键还要计入比较或计算哈希时读取字符的成本。
+\begingroup\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{P{4.2cm}P{4cm}P{6.4cm}}
+\toprule 主要需求 & 可以选择的工具 & 关键代价与条件\\\midrule\endfirsthead
+\toprule 主要需求 & 可以选择的工具 & 关键代价与条件\\\midrule\endhead
+\bottomrule\endfoot
+小值域内统计次数 & 普通计数数组 & 清零$O(V)$，每次计数或查询$O(1)$；值要能合法用作下标。\\
+一次读完，排序后反复查询 & 数组或vector，配合sort与二分 & 排序$O(n\log n)$，每次二分$O(\log n)$；维护有序序列时，插入删除通常要移动$O(n)$项。\\
+保存序列，按下标访问或末尾增删 & vector & 下标$O(1)$，末尾追加均摊$O(1)$；保留输入顺序和重复值。\\
+按名称计数、更新，并按键输出 & map & 每次查询或更新$O(\log(m+1))$；遍历按键有序。\\
+按键查询或判重，不要求有序 & unordered\_map或unordered\_set & 每次查询、插入、删除平均$O(1)$，最坏$O(m)$；遍历顺序不保证。\\
+动态增删，查询前驱后继 & set或multiset & 插入、查找、边界查询$O(\log(m+1))$；set去重，multiset保留副本。\\
+先处理最近尚未完成的对象 & stack & 入栈、读栈顶、出栈$O(1)$；只访问栈顶。\\
+按进入顺序处理对象 & queue & 入队、读队首、出队$O(1)$；用于排队和BFS。\\
+动态取最值，或维护前$k$大 & priority\_queue & 入堆、出堆$O(\log(m+1))$，读堆顶$O(1)$；不能直接删除任意元素或查找前驱后继。\\
+\end{longtable}
+\endgroup
+
+例如，只需最终按升序输出不同整数时，排序去重很直接；若每条命令后都要插删并查找不小于$x$的最小值，就需要动态有序容器。词频统计要求字典序输出时可以用map；若值域只有0到100，计数数组更便于实现。不要只看单次操作的复杂度，还要检查存储容量和输出总量。
+
 \Needspace{16\baselineskip}\subsection{区间与迭代器}
 STL算法通常处理左闭右开区间$[first,last)$，包含first、不包含last。普通数组的指针和容器的迭代器都可表示区间端点。
 \par\noindent\begin{minipage}{\linewidth}
@@ -1889,6 +1920,80 @@ seen.erase(7);
 \end{lstlisting}
 \end{minipage}\par
 insert返回的second表示是否插入了新值。查询、插入、删除平均$O(1)$，最坏$O(n)$；遍历$O(n)$，空间$O(n)$。它没有按值查找前驱、后继的lower\_bound或upper\_bound接口。
+
+\Needspace{16\baselineskip}\subsection{把接口组合起来}
+\label{sec:stl-combinations}
+组合操作时，要说明每一步把数据变成了什么，以及下一步为什么能在这个结果上执行。下面用少量数据跟踪四组常用组合。
+
+\Needspace{12\baselineskip}\subsubsection{排序、去重、二分：为原值建立有序编号}
+保留原数组$a=[100,7,100,42,7]$，在副本$b$上排序、去重，再查每个原值的位置。编号从0开始。
+\par\noindent\begin{minipage}{\linewidth}
+\begin{tabular}{P{4.2cm}P{9.4cm}}
+\toprule 操作 & 结果\\\midrule
+复制原数组 & $b=[100,7,100,42,7]$，$a$保持不变。\\
+sort排序 & $b=[7,7,42,100,100]$，相同值已经相邻。\\
+unique去相邻重复 & 新逻辑长度为3，只有前3项$[7,42,100]$有效。\\
+对每个原值调用lower\_bound & 100的位置为2，7的位置为0，42的位置为1；原数组对应$[2,0,2,1,0]$。\\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+排序让相等值相邻，unique建立不重复的有序表，lower\_bound才可以在这个表中找到编号。这里查的是已经收集过的原值；若要查询一个未收集的新值，返回的插入位置不能直接当作已有编号。编号保留大小关系，但编号之差不能代替原值之差。总时间$O(n\log n)$，额外空间$O(n)$。
+
+可先完成例题区的\hyperref[ex:stl-distinct]{“有序去重”}，练熟前两步，再参照前面的离散化代码把原位置映射到编号。
+
+\Needspace{12\baselineskip}\subsubsection{map：计数、查询、按键输出}
+依次读入pear、apple、pear、banana、apple。每读到一个词$w$，执行\texttt{freq[w]++}；不存在的键先得到默认值0，再增加到1。下表按键列出当前计数。
+\par\noindent\begin{minipage}{\linewidth}
+\begin{tabular}{P{2.8cm}P{10.8cm}}
+\toprule 本次读入 & 当前计数\\\midrule
+pear & \texttt{pear:1}\\
+apple & \texttt{apple:1}，\texttt{pear:1}\\
+pear & \texttt{apple:1}，\texttt{pear:2}\\
+banana & \texttt{apple:1}，\texttt{banana:1}，\texttt{pear:2}\\
+apple & \texttt{apple:2}，\texttt{banana:1}，\texttt{pear:2}\\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+统计结束后查询orange，用find会得到end，表中仍然只有3个键。最后从begin遍历到end，输出顺序自然为apple、banana、pear。计数时允许下标创建键；只查询时不要因使用下标而插入一个次数为0的新键。
+
+若共有$n$个词、$m$个不同词，每词长度至多$L$，计数可按$O(nL\log(m+1))$估算，存储为$O(mL)$。若改用unordered\_map，计数的平均代价较低，但有序输出还需收集并排序键。完整应用见例题区的\hyperref[ex:stl-frequency]{“单词计数”}。
+
+\Needspace{12\baselineskip}\subsubsection{小根堆：留下当前最大的$k$个值}
+依次读入$4,1,9,9,2$，取$k=3$。每次先入堆，若元素数超过$k$，就删除堆顶的最小值。为便于查看，下表按升序列出堆内元素；堆的实际内部排列不保证整体有序。
+\par\noindent\begin{minipage}{\linewidth}
+\begin{tabular}{P{2cm}P{4cm}P{2.4cm}P{5.2cm}}
+\toprule 本次读入 & 入堆后 & 删除的值 & 保留的值\\\midrule
+4 & $[4]$ & 无 & $[4]$\\
+1 & $[1,4]$ & 无 & $[1,4]$\\
+9 & $[1,4,9]$ & 无 & $[1,4,9]$\\
+9 & $[1,4,9,9]$ & 1 & $[4,9,9]$\\
+2 & $[2,4,9,9]$ & 2 & $[4,9,9]$\\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+读入$p$个值后，堆中保留这个前缀最大的$\min(k,p)$个值。加入一个新值后，只会多出一个候选；当元素数超过$k$时，删掉其中最小值，剩下的仍是前$k$大。重复值按出现次数保留，所以两个9都在堆中。
+
+最后依次出堆得到$4,9,9$，逆转后输出$9,9,4$。时间$O(n\log(k+1)+k)$，额外空间$O(k)$。如果数据一次读完且能全部存下，排序后取末尾$k$项也可以；持续读入或$k$远小于$n$时，小根堆更便于限制存量。完整实现见例题区的\hyperref[ex:stl-topk]{“保留最大的k个数”}。
+
+\Needspace{12\baselineskip}\subsubsection{multiset：删除一个副本，再查询边界}
+先插入5、5、9。删除一个5时，先find找到一个副本，再对该迭代器调用erase；查询不小于$x$的最小值时，调用成员lower\_bound。
+\par\noindent\begin{minipage}{\linewidth}
+\begin{tabular}{P{5.2cm}P{4.4cm}P{4cm}}
+\toprule 操作 & 集合中保留的值 & 查询结果\\\midrule
+插入5、5、9 & $[5,5,9]$ & ---\\
+删除一个5 & $[5,9]$ & ---\\
+查询不小于5的最小值 & $[5,9]$ & 5\\
+再删除一个5 & $[9]$ & ---\\
+查询不小于5的最小值 & $[9]$ & 9\\
+查询不小于10的最小值 & $[9]$ & end，表示不存在。\\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+若第一步改用set，两个5只会保存一个；若用\texttt{erase(5)}按值删除，会一次删掉两个副本。查询不会改变集合，返回end时不能解引用。每次插入、find加删除、成员边界查询均为$O(\log(m+1))$。这个需求既要保留重复值，又要动态删除和按值查边界，适合multiset。完整应用见例题区的\hyperref[ex:stl-candidates]{“动态候选值”}。
 
 % ===== second-true.tex =====
 \clearpage
@@ -4222,6 +4327,7 @@ int main() {
 \end{minipage}\par
 
 \subsection{按成绩和编号排序（教学例题）}
+\label{ex:stl-ranking}
 
 \noindent\textbf{题目。}输入$n$名学生的编号和成绩，成绩降序，相同成绩按编号字典序升序。编号是不含空格的字符串，长度1到30且互不相同；$1\le n\le2\times10^5$，成绩0到100。首行n，随后每行编号和成绩，输出排序后的记录。
 \begin{tcolorbox}[samplebox,title={输入输出样例}]
@@ -4270,6 +4376,7 @@ int main() {
 \end{minipage}\par
 
 \subsection{有序去重（教学例题）}
+\label{ex:stl-distinct}
 
 \noindent\textbf{题目。}输入$n$个整数，$1\le n\le2\times10^5$、$|a_i|\le10^9$。第一行输出不同值数量，第二行按升序输出这些值。
 \begin{tcolorbox}[samplebox,title={输入输出样例}]
@@ -4286,6 +4393,7 @@ int main() {
 \end{Sample}
 \end{tcolorbox}
 排序后每个等值段保留一个即可，时间$O(n\log n)$。
+数据一次读完，且最终要求升序输出，因此可先排序再去重；排序还为后续二分查询提供有序区间。若再把每个原值转换为编号，应先保存原序列，按\hyperref[sec:stl-combinations]{组合操作}中的离散化步骤查询去重后的表。若还需要在读入过程中查询或删除，则要重新考虑保存方式。
 \practice{P1059}{明明的随机数}
 该原题同样要求去重后升序输出，提交时按原题范围与格式读写。
 \par\noindent\begin{minipage}{\linewidth}
@@ -4310,6 +4418,7 @@ int main() {
 \end{minipage}\par
 
 \subsection{追加和撤销（教学例题）}
+\label{ex:stl-undo}
 
 \noindent\textbf{题目。}首行$q$，$1\le q\le10^5$；随后每条命令为ADD x、UNDO或PRINT，$|x|\le10^9$。ADD末尾追加，UNDO删除末尾一项，空时忽略；PRINT输出当前序列，空时输出EMPTY。保证全部PRINT实际输出的元素数不超过$2\times10^5$。
 \begin{tcolorbox}[samplebox,title={输入输出样例}]
@@ -4410,6 +4519,7 @@ int main() {
 \end{minipage}\par
 
 \subsection{三类括号匹配（教学例题）}
+\label{ex:stl-brackets}
 
 \noindent\textbf{题目。}输入一行仅由\texttt{()[]\{\}}组成的字符串，长度0到$10^5$；空串合法。若每个右括号能与最近尚未匹配的同类左括号配对，输出YES，否则NO。
 \begin{tcolorbox}[samplebox,title={输入输出样例 1}]
@@ -4470,6 +4580,7 @@ int main() {
 \end{minipage}\par
 
 \subsection{排队取号（教学例题）}
+\label{ex:stl-queue}
 
 \noindent\textbf{题目。}首行$n$，$1\le n\le10^5$；随后每行PUSH x或POP，编号x为int范围内整数。PUSH入队；POP输出并删除队首，空队列输出EMPTY。
 \begin{tcolorbox}[samplebox,title={输入输出样例}]
@@ -4520,6 +4631,7 @@ int main() {
 \end{minipage}\par
 
 \subsection{保留最大的k个数（教学例题）}
+\label{ex:stl-topk}
 
 \noindent\textbf{题目。}输入n、k及n个整数，$1\le k\le n\le2\times10^5$，数值在int范围内。重复值按不同出现计数，按降序输出最大的k个数。
 \begin{tcolorbox}[samplebox,title={输入输出样例}]
@@ -4536,6 +4648,7 @@ int main() {
 \end{tcolorbox}
 
 维护最多k个元素的小根堆。每读入一个数就入堆，超过k个时删除最小值；留下的恰好是已读前缀中最大的k个。反复弹出得到升序，最后逆转。时间$O(n\log(k+1)+k)$，额外空间$O(k)$。若n很小且一次读完，直接sort也是合理选择。
+本题需要淘汰候选中的最小值，因此堆顶应是当前最小候选。\hyperref[sec:stl-combinations]{组合操作}中的前k大推演可以用来检查每次加入和淘汰后的内容。小根堆还适合数据持续到来的情形；整批排序需要保存全部n项，时间为$O(n\log n)$。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{32\_heap.cpp}
 \begin{lstlisting}
@@ -4564,6 +4677,7 @@ int main() {
 \end{minipage}\par
 
 \subsection{动态候选值（教学例题）}
+\label{ex:stl-candidates}
 
 \noindent\textbf{题目。}首行q，$1\le q\le2\times10^5$；随后每行ADD x、DEL x或GE x，$|x|\le10^9$。ADD加入一个副本，DEL删除一个副本，不存在则忽略；GE输出当前最小的、不小于x的值，不存在输出NONE。
 \begin{tcolorbox}[samplebox,title={输入输出样例}]
@@ -4588,6 +4702,7 @@ NONE
 \end{Sample}
 \end{tcolorbox}
 使用multiset保留重复值；DEL采用find加erase迭代器；GE用成员lower\_bound。每条操作至多$O(\log(q+1))$，空间$O(q)$。
+选择工具时要同时保留重复副本，并支持任意值附近的边界查询。set会合并重复值；优先队列只提供堆顶，不能直接回答GE。若全部值先读入，之后只有查询，排序数组加二分也可以；原题动态增删时，有序数组中间移动一次可能需要$O(q)$。按\hyperref[sec:stl-combinations]{组合操作}逐步检查“删一个副本”与“找第一个不小于”。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{30\_neighbors.cpp}
 \begin{lstlisting}
@@ -4618,6 +4733,7 @@ int main() {
 \end{minipage}\par
 
 \subsection{单词计数（教学例题）}
+\label{ex:stl-frequency}
 
 \noindent\textbf{题目。}输入$n$及n个仅含小写字母的单词，每词长度1到30，$1\le n\le10^5$。按字典序输出每个不同单词及次数。
 \begin{tcolorbox}[samplebox,title={输入输出样例}]
@@ -4635,6 +4751,7 @@ pear 2
 \end{Sample}
 \end{tcolorbox}
 读入时对键计数；map已经按键排列，最后顺序遍历即可，不需要再sort。若有m个不同单词，计数约需$O(30n\log(m+1))$时间，存储约$O(30m)$。
+本题既要按单词查找计数，又要按字典序输出，map同时满足两项需求。若只回答指定单词的次数，可以考虑哈希映射；若仍需有序输出，哈希计数后还要对不同单词排序。\hyperref[sec:stl-combinations]{组合操作}中的计数推演区分了更新与查询：增加次数可用下标，查询未出现单词时用find，避免把不存在的词写入统计表。
 \par\noindent\begin{minipage}{\linewidth}
 \textbf{完整参考实现}\quad\texttt{31\_frequency.cpp}
 \begin{lstlisting}
@@ -5020,6 +5137,7 @@ int main() {
 % ===== second-practice.tex =====
 \clearpage
 \Needspace{7\baselineskip}\section{练习题}
+\subsection{基础算法练习}
 下面按九个知识点分组，每组由易到难。先把每组第一题写熟，再练后面的变形；卡住了翻到「正文」列标注的小节看推导，弄明白再回来重写。
 
 题目前的星号是洛谷评级：$\star$ 普及-，$\star\star$ 普及/提高-，$\star\star\star$ 普及+/提高及以上。
@@ -5073,6 +5191,42 @@ $\star$ \prob{P1164} 小A点菜 & 计数型背包：方案数累加 & \S1.9\\
 \csp{CSP202512B}{数字变换} & 枚举全部$2^9$个输入，逐个验证映射结果 & --\\
 \csp{CSP202603B}{机器人项目管理} & 灵活型按性价比贪心，普通型01背包 & \S1.9\\
 \csp{CSP202609B}{流程规划（其二）} & 标准差平方和作容量，01背包求最大收益 & \S1.9\\
+\bottomrule\end{longtable}
+
+\subsection{STL专项训练}
+按“单工具应用、组合应用、自主选型”推进。链接指向在线题目或本篇已有完整例题；重做例题时，先独立完成，再对照解答。选型依据见\hyperref[sec:stl-selection]{按需求选择工具}。
+
+\subsubsection{第一层：单工具应用}
+先手算一次操作后的内容或输出，再实现。完成标准：能说明使用的接口、非空或边界检查，以及全部操作的总复杂度。
+\begin{longtable}{P{4cm}P{10cm}}
+\toprule 训练目标 & 做题入口\\\midrule\endhead
+排序与多关键字顺序 & \prob{P1177} 【模板】排序；\hyperref[ex:stl-ranking]{按成绩和编号排序}\\
+去重并有序输出 & \prob{P1059} 明明的随机数；\hyperref[ex:stl-distinct]{有序去重}\\
+末尾追加与撤销 & \hyperref[ex:stl-undo]{追加和撤销}，检查空序列及连续撤销\\
+最近未完成对象的匹配 & \hyperref[ex:stl-brackets]{三类括号匹配}，检查空串及交叉嵌套\\
+保持对象进入顺序 & \hyperref[ex:stl-queue]{排队取号}，检查空队列取出\\
+频次统计 & \prob{P1097} 统计数字，核对不同值及各自次数\\
+\bottomrule\end{longtable}
+
+\subsubsection{第二层：组合应用}
+先在\hyperref[sec:stl-combinations]{四组组合操作}中手算相应组合，再实现下面的任务。完成标准：能说明每一步保留什么信息，并用重复值、无答案或极端参数检查结果。
+\begin{longtable}{P{4cm}P{10cm}}
+\toprule 训练目标 & 做题入口与要求\\\midrule\endhead
+排序、去重与编号 & \hyperref[ex:stl-distinct]{有序去重}：增加第三行，按原输入顺序输出每个值的有序编号，从0开始\\
+计数、查询与有序输出 & \hyperref[ex:stl-frequency]{单词计数}：自选一个未出现词，确认查询次数为0且键数不变，再按原题输出\\
+动态维护前k大 & \hyperref[ex:stl-topk]{保留最大的k个数}，检查重复值、$k=1$及$k=n$\\
+删除一个副本与边界查询 & \hyperref[ex:stl-candidates]{动态候选值}，检查重复删除及查询超过最大值\\
+\bottomrule\end{longtable}
+
+\Needspace{18\baselineskip}
+\subsubsection{第三层：自主选型}
+下面只改变所链接例题的条件，其余规则沿用原题。先列出规模、重复值、输出顺序和主要操作，再选择工具；允许多种合理方案，但须给出总时间、空间及一组用于检查新条件的数据。
+\begin{longtable}{P{4cm}P{10cm}}
+\toprule 原例题 & 改变的条件\\\midrule\endhead
+\hyperref[ex:stl-frequency]{单词计数} & 首行$n,q$，随后$n$个单词和$q$个查询词；每次查询输出一行次数，未出现词为0。$q\le10^5$，不要求按词排序\\
+\hyperref[ex:stl-topk]{保留最大的k个数} & $n$可达$10^8$，$k\le100$；数据持续到来，最后才输出，最多保存$O(k)$个数\\
+\hyperref[ex:stl-candidates]{动态候选值} & 首行$n,q$，随后$n$个数和$q$个查询值$x$；每次输出最小的、不小于$x$的数，无答案输出NONE。不再增删，$n,q\le2\times10^5$\\
+\hyperref[ex:stl-distinct]{有序去重} & 仍输出不同值，但改为按第一次出现的先后顺序输出，$n\le2\times10^5$\\
 \bottomrule\end{longtable}
 
 % ===== 04-strings.tex =====

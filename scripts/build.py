@@ -46,7 +46,7 @@ preamble = r'''% !TeX program = xelatex
 \newcommand{\important}[1]{\par\noindent\textbf{#1}\par}
 \title{\textbf{CCF-CSP 前三题备考讲义}}
 \author{第一题：基础实现\quad 第二题：工具与算法\quad 第三题：综合模拟}
-\date{2026年11月21日}
+\date{2026年12月6日}
 \begin{document}\maketitle
 '''
 

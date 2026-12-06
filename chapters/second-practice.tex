@@ -1,5 +1,6 @@
 \clearpage
 \section{练习题}
+\subsection{基础算法练习}
 下面按九个知识点分组，每组由易到难。先把每组第一题写熟，再练后面的变形；卡住了翻到「正文」列标注的小节看推导，弄明白再回来重写。
 
 题目前的星号是洛谷评级：$\star$ 普及-，$\star\star$ 普及/提高-，$\star\star\star$ 普及+/提高及以上。
@@ -53,4 +54,40 @@ $\star$ \prob{P1164} 小A点菜 & 计数型背包：方案数累加 & \S1.9\\
 \csp{CSP202512B}{数字变换} & 枚举全部$2^9$个输入，逐个验证映射结果 & --\\
 \csp{CSP202603B}{机器人项目管理} & 灵活型按性价比贪心，普通型01背包 & \S1.9\\
 \csp{CSP202609B}{流程规划（其二）} & 标准差平方和作容量，01背包求最大收益 & \S1.9\\
+\bottomrule\end{longtable}
+
+\subsection{STL专项训练}
+按“单工具应用、组合应用、自主选型”推进。链接指向在线题目或本篇已有完整例题；重做例题时，先独立完成，再对照解答。选型依据见\hyperref[sec:stl-selection]{按需求选择工具}。
+
+\subsubsection{第一层：单工具应用}
+先手算一次操作后的内容或输出，再实现。完成标准：能说明使用的接口、非空或边界检查，以及全部操作的总复杂度。
+\begin{longtable}{P{4cm}P{10cm}}
+\toprule 训练目标 & 做题入口\\\midrule\endhead
+排序与多关键字顺序 & \prob{P1177} 【模板】排序；\hyperref[ex:stl-ranking]{按成绩和编号排序}\\
+去重并有序输出 & \prob{P1059} 明明的随机数；\hyperref[ex:stl-distinct]{有序去重}\\
+末尾追加与撤销 & \hyperref[ex:stl-undo]{追加和撤销}，检查空序列及连续撤销\\
+最近未完成对象的匹配 & \hyperref[ex:stl-brackets]{三类括号匹配}，检查空串及交叉嵌套\\
+保持对象进入顺序 & \hyperref[ex:stl-queue]{排队取号}，检查空队列取出\\
+频次统计 & \prob{P1097} 统计数字，核对不同值及各自次数\\
+\bottomrule\end{longtable}
+
+\subsubsection{第二层：组合应用}
+先在\hyperref[sec:stl-combinations]{四组组合操作}中手算相应组合，再实现下面的任务。完成标准：能说明每一步保留什么信息，并用重复值、无答案或极端参数检查结果。
+\begin{longtable}{P{4cm}P{10cm}}
+\toprule 训练目标 & 做题入口与要求\\\midrule\endhead
+排序、去重与编号 & \hyperref[ex:stl-distinct]{有序去重}：增加第三行，按原输入顺序输出每个值的有序编号，从0开始\\
+计数、查询与有序输出 & \hyperref[ex:stl-frequency]{单词计数}：自选一个未出现词，确认查询次数为0且键数不变，再按原题输出\\
+动态维护前k大 & \hyperref[ex:stl-topk]{保留最大的k个数}，检查重复值、$k=1$及$k=n$\\
+删除一个副本与边界查询 & \hyperref[ex:stl-candidates]{动态候选值}，检查重复删除及查询超过最大值\\
+\bottomrule\end{longtable}
+
+\Needspace{18\baselineskip}
+\subsubsection{第三层：自主选型}
+下面只改变所链接例题的条件，其余规则沿用原题。先列出规模、重复值、输出顺序和主要操作，再选择工具；允许多种合理方案，但须给出总时间、空间及一组用于检查新条件的数据。
+\begin{longtable}{P{4cm}P{10cm}}
+\toprule 原例题 & 改变的条件\\\midrule\endhead
+\hyperref[ex:stl-frequency]{单词计数} & 首行$n,q$，随后$n$个单词和$q$个查询词；每次查询输出一行次数，未出现词为0。$q\le10^5$，不要求按词排序\\
+\hyperref[ex:stl-topk]{保留最大的k个数} & $n$可达$10^8$，$k\le100$；数据持续到来，最后才输出，最多保存$O(k)$个数\\
+\hyperref[ex:stl-candidates]{动态候选值} & 首行$n,q$，随后$n$个数和$q$个查询值$x$；每次输出最小的、不小于$x$的数，无答案输出NONE。不再增删，$n,q\le2\times10^5$\\
+\hyperref[ex:stl-distinct]{有序去重} & 仍输出不同值，但改为按第一次出现的先后顺序输出，$n\le2\times10^5$\\
 \bottomrule\end{longtable}
