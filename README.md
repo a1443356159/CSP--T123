@@ -4,7 +4,7 @@
 
 ## 阅读与下载
 
-- [最新讲义 PDF（136 页）](dist/main.pdf)
+- [最新讲义 PDF（141 页）](dist/main.pdf)
 - [可独立编译的 LaTeX 主文件](main.tex)
 - [分章编辑源文件](chapters/)
 - [78 份完整 C++17 参考程序](code/)
@@ -23,6 +23,8 @@
 第二篇包括前缀和、差分、二分、双指针、贪心、基础数学、搜索、动态规划和背包；保留二维前缀和与差分、实数二分、剪枝、LIS 优化、LCS、滚动数组、多重与分组背包、背包计数。
 
 STL 单列一章，分别讲区间与迭代器、sort、unique、lower_bound、upper_bound、vector、string、pair、stack、queue、priority_queue、set、multiset、map、unordered_map、unordered_set，每项说明用途、常用操作、代码与复杂度。
+
+STL 导读按数据规模、重复值、输出顺序和主要操作选择工具；组合推演串起排序去重与离散化、map 计数、小根堆保留前 k 大、multiset 动态查询。第二篇练习按单工具应用、组合应用、自主选型分层，并链接已有完整例题。
 
 第三篇先讲对象、规则、输出的四步拆题法，补齐 std::string 切分、sscanf、名称编号映射与 strtok 的使用条件。七个教学构件覆盖分词、路径栈、授权状态、递归解析、祖先链、依赖图和事件调度。
 

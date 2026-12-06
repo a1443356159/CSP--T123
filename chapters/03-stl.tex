@@ -1,6 +1,37 @@
 \section{STL}
 STL是C++标准库中的容器与算法。算法头文件为\texttt{<algorithm>}，容器头文件通常与名称相同，例如\texttt{<vector>}、\texttt{<map>}；priority\_queue使用\texttt{<queue>}，pair使用\texttt{<utility>}。以下接口使用std前缀，按C++17编译。
 
+\subsection{先按需求选择工具}
+\label{sec:stl-selection}
+读题时先写出需要保存什么、经常执行什么操作，再检查以下四点：
+\begin{enumerate}
+\item \textbf{规模：}共有多少条数据、多少次操作？值域能否直接作为数组下标？
+\item \textbf{重复：}相同值只保留一个，还是每次出现都要计入？
+\item \textbf{顺序：}需要下标、原输入顺序、按值排序，还是只需查询是否存在？
+\item \textbf{操作：}数据一次读完后查询，还是交替插入、删除和查询？每次只取最值，还是要找某个值的前驱后继？
+\end{enumerate}
+
+下表中，$n$是总数据量，$m$是当前保存的元素或不同键的数量，$V$是可直接编号的值域大小。先按主要操作选工具，再按实际次数估算总时间；字符串键还要计入比较或计算哈希时读取字符的成本。
+\begingroup\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{P{4.2cm}P{4cm}P{6.4cm}}
+\toprule 主要需求 & 可以选择的工具 & 关键代价与条件\\\midrule\endfirsthead
+\toprule 主要需求 & 可以选择的工具 & 关键代价与条件\\\midrule\endhead
+\bottomrule\endfoot
+小值域内统计次数 & 普通计数数组 & 清零$O(V)$，每次计数或查询$O(1)$；值要能合法用作下标。\\
+一次读完，排序后反复查询 & 数组或vector，配合sort与二分 & 排序$O(n\log n)$，每次二分$O(\log n)$；维护有序序列时，插入删除通常要移动$O(n)$项。\\
+保存序列，按下标访问或末尾增删 & vector & 下标$O(1)$，末尾追加均摊$O(1)$；保留输入顺序和重复值。\\
+按名称计数、更新，并按键输出 & map & 每次查询或更新$O(\log(m+1))$；遍历按键有序。\\
+按键查询或判重，不要求有序 & unordered\_map或unordered\_set & 每次查询、插入、删除平均$O(1)$，最坏$O(m)$；遍历顺序不保证。\\
+动态增删，查询前驱后继 & set或multiset & 插入、查找、边界查询$O(\log(m+1))$；set去重，multiset保留副本。\\
+先处理最近尚未完成的对象 & stack & 入栈、读栈顶、出栈$O(1)$；只访问栈顶。\\
+按进入顺序处理对象 & queue & 入队、读队首、出队$O(1)$；用于排队和BFS。\\
+动态取最值，或维护前$k$大 & priority\_queue & 入堆、出堆$O(\log(m+1))$，读堆顶$O(1)$；不能直接删除任意元素或查找前驱后继。\\
+\end{longtable}
+\endgroup
+
+例如，只需最终按升序输出不同整数时，排序去重很直接；若每条命令后都要插删并查找不小于$x$的最小值，就需要动态有序容器。词频统计要求字典序输出时可以用map；若值域只有0到100，计数数组更便于实现。不要只看单次操作的复杂度，还要检查存储容量和输出总量。
+
 \subsection{区间与迭代器}
 STL算法通常处理左闭右开区间$[first,last)$，包含first、不包含last。普通数组的指针和容器的迭代器都可表示区间端点。
 \begin{lstlisting}
@@ -267,3 +298,77 @@ bool exists = seen.find(7) != seen.end();
 seen.erase(7);
 \end{lstlisting}
 insert返回的second表示是否插入了新值。查询、插入、删除平均$O(1)$，最坏$O(n)$；遍历$O(n)$，空间$O(n)$。它没有按值查找前驱、后继的lower\_bound或upper\_bound接口。
+
+\subsection{把接口组合起来}
+\label{sec:stl-combinations}
+组合操作时，要说明每一步把数据变成了什么，以及下一步为什么能在这个结果上执行。下面用少量数据跟踪四组常用组合。
+
+\subsubsection{排序、去重、二分：为原值建立有序编号}
+保留原数组$a=[100,7,100,42,7]$，在副本$b$上排序、去重，再查每个原值的位置。编号从0开始。
+\par\noindent\begin{minipage}{\linewidth}
+\begin{tabular}{P{4.2cm}P{9.4cm}}
+\toprule 操作 & 结果\\\midrule
+复制原数组 & $b=[100,7,100,42,7]$，$a$保持不变。\\
+sort排序 & $b=[7,7,42,100,100]$，相同值已经相邻。\\
+unique去相邻重复 & 新逻辑长度为3，只有前3项$[7,42,100]$有效。\\
+对每个原值调用lower\_bound & 100的位置为2，7的位置为0，42的位置为1；原数组对应$[2,0,2,1,0]$。\\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+排序让相等值相邻，unique建立不重复的有序表，lower\_bound才可以在这个表中找到编号。这里查的是已经收集过的原值；若要查询一个未收集的新值，返回的插入位置不能直接当作已有编号。编号保留大小关系，但编号之差不能代替原值之差。总时间$O(n\log n)$，额外空间$O(n)$。
+
+可先完成例题区的\hyperref[ex:stl-distinct]{“有序去重”}，练熟前两步，再参照前面的离散化代码把原位置映射到编号。
+
+\subsubsection{map：计数、查询、按键输出}
+依次读入pear、apple、pear、banana、apple。每读到一个词$w$，执行\texttt{freq[w]++}；不存在的键先得到默认值0，再增加到1。下表按键列出当前计数。
+\par\noindent\begin{minipage}{\linewidth}
+\begin{tabular}{P{2.8cm}P{10.8cm}}
+\toprule 本次读入 & 当前计数\\\midrule
+pear & \texttt{pear:1}\\
+apple & \texttt{apple:1}，\texttt{pear:1}\\
+pear & \texttt{apple:1}，\texttt{pear:2}\\
+banana & \texttt{apple:1}，\texttt{banana:1}，\texttt{pear:2}\\
+apple & \texttt{apple:2}，\texttt{banana:1}，\texttt{pear:2}\\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+统计结束后查询orange，用find会得到end，表中仍然只有3个键。最后从begin遍历到end，输出顺序自然为apple、banana、pear。计数时允许下标创建键；只查询时不要因使用下标而插入一个次数为0的新键。
+
+若共有$n$个词、$m$个不同词，每词长度至多$L$，计数可按$O(nL\log(m+1))$估算，存储为$O(mL)$。若改用unordered\_map，计数的平均代价较低，但有序输出还需收集并排序键。完整应用见例题区的\hyperref[ex:stl-frequency]{“单词计数”}。
+
+\subsubsection{小根堆：留下当前最大的$k$个值}
+依次读入$4,1,9,9,2$，取$k=3$。每次先入堆，若元素数超过$k$，就删除堆顶的最小值。为便于查看，下表按升序列出堆内元素；堆的实际内部排列不保证整体有序。
+\par\noindent\begin{minipage}{\linewidth}
+\begin{tabular}{P{2cm}P{4cm}P{2.4cm}P{5.2cm}}
+\toprule 本次读入 & 入堆后 & 删除的值 & 保留的值\\\midrule
+4 & $[4]$ & 无 & $[4]$\\
+1 & $[1,4]$ & 无 & $[1,4]$\\
+9 & $[1,4,9]$ & 无 & $[1,4,9]$\\
+9 & $[1,4,9,9]$ & 1 & $[4,9,9]$\\
+2 & $[2,4,9,9]$ & 2 & $[4,9,9]$\\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+读入$p$个值后，堆中保留这个前缀最大的$\min(k,p)$个值。加入一个新值后，只会多出一个候选；当元素数超过$k$时，删掉其中最小值，剩下的仍是前$k$大。重复值按出现次数保留，所以两个9都在堆中。
+
+最后依次出堆得到$4,9,9$，逆转后输出$9,9,4$。时间$O(n\log(k+1)+k)$，额外空间$O(k)$。如果数据一次读完且能全部存下，排序后取末尾$k$项也可以；持续读入或$k$远小于$n$时，小根堆更便于限制存量。完整实现见例题区的\hyperref[ex:stl-topk]{“保留最大的k个数”}。
+
+\subsubsection{multiset：删除一个副本，再查询边界}
+先插入5、5、9。删除一个5时，先find找到一个副本，再对该迭代器调用erase；查询不小于$x$的最小值时，调用成员lower\_bound。
+\par\noindent\begin{minipage}{\linewidth}
+\begin{tabular}{P{5.2cm}P{4.4cm}P{4cm}}
+\toprule 操作 & 集合中保留的值 & 查询结果\\\midrule
+插入5、5、9 & $[5,5,9]$ & ---\\
+删除一个5 & $[5,9]$ & ---\\
+查询不小于5的最小值 & $[5,9]$ & 5\\
+再删除一个5 & $[9]$ & ---\\
+查询不小于5的最小值 & $[9]$ & 9\\
+查询不小于10的最小值 & $[9]$ & end，表示不存在。\\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+若第一步改用set，两个5只会保存一个；若用\texttt{erase(5)}按值删除，会一次删掉两个副本。查询不会改变集合，返回end时不能解引用。每次插入、find加删除、成员边界查询均为$O(\log(m+1))$。这个需求既要保留重复值，又要动态删除和按值查边界，适合multiset。完整应用见例题区的\hyperref[ex:stl-candidates]{“动态候选值”}。

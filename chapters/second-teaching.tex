@@ -233,6 +233,7 @@ path[0..depth-1] 保存已选的前缀，used[x] 标记 x 是否已在前缀中�
 第一组选体积3价值5，第二组选体积2价值4。对每组保留旧数组 f，所有选择都从旧状态转移到 next\_f，next\_f 初始复制 f 表示不选。这种写法直接保证同一组至多贡献一件，比混用循环顺序更容易检查。若总物品数为 M，时间 $O(MV)$，空间 $O(V)$。
 \Code{18_group.cpp}
 \subsection{按成绩和编号排序（教学例题）}
+\label{ex:stl-ranking}
 
 \noindent\textbf{题目。}输入$n$名学生的编号和成绩，成绩降序，相同成绩按编号字典序升序。编号是不含空格的字符串，长度1到30且互不相同；$1\le n\le2\times10^5$，成绩0到100。首行n，随后每行编号和成绩，输出排序后的记录。
 \begin{verbatim}
@@ -252,6 +253,7 @@ b02 90
 \noindent\textbf{解答。}结构体数组保存记录，cmp先判断成绩，再用strcmp判断编号。编号数组容量31，多留一格保存字符串结束符。\texttt{\%30s}限制一次最多读入30个字符。比较次数为$O(n\log n)$，每次字符串比较最多扫描30个字符，记录存储为$O(n)$。
 \Code{03_rank.cpp}
 \subsection{有序去重（教学例题）}
+\label{ex:stl-distinct}
 
 \noindent\textbf{题目。}输入$n$个整数，$1\le n\le2\times10^5$、$|a_i|\le10^9$。第一行输出不同值数量，第二行按升序输出这些值。
 \begin{verbatim}
@@ -263,10 +265,12 @@ b02 90
 1 2 3
 \end{verbatim}
 排序后每个等值段保留一个即可，时间$O(n\log n)$。
+数据一次读完，且最终要求升序输出，因此可先排序再去重；排序还为后续二分查询提供有序区间。若再把每个原值转换为编号，应先保存原序列，按\hyperref[sec:stl-combinations]{组合操作}中的离散化步骤查询去重后的表。若还需要在读入过程中查询或删除，则要重新考虑保存方式。
 \practice{P1059}{明明的随机数}
 该原题同样要求去重后升序输出，提交时按原题范围与格式读写。
 \Code{27_distinct.cpp}
 \subsection{追加和撤销（教学例题）}
+\label{ex:stl-undo}
 
 \noindent\textbf{题目。}首行$q$，$1\le q\le10^5$；随后每条命令为ADD x、UNDO或PRINT，$|x|\le10^9$。ADD末尾追加，UNDO删除末尾一项，空时忽略；PRINT输出当前序列，空时输出EMPTY。保证全部PRINT实际输出的元素数不超过$2\times10^5$。
 \begin{verbatim}
@@ -299,6 +303,7 @@ X two X
 用start标记原串尚未处理的位置。找到后先追加未匹配片段，再追加t，随后前进p的长度。始终在原串上find，可避免t包含p时重复替换甚至死循环。答案最长为约$10^6$字符；朴素匹配可用$O(|s||p|+|answer|)$估计，具体string查找实现可能优化，本题规模不依赖这种优化。
 \Code{34_replace.cpp}
 \subsection{三类括号匹配（教学例题）}
+\label{ex:stl-brackets}
 
 \noindent\textbf{题目。}输入一行仅由\texttt{()[]\{\}}组成的字符串，长度0到$10^5$；空串合法。若每个右括号能与最近尚未匹配的同类左括号配对，输出YES，否则NO。
 \begin{verbatim}
@@ -315,6 +320,7 @@ NO
 最近出现的未匹配左括号必须先配对，所以使用栈。扫描右括号时先检查非空，再检查类型；扫描结束还必须检查栈是否为空。每个字符最多入栈出栈各一次，时间和最坏空间均为$O(n)$。只比较左右括号总数会误判顺序或嵌套类型。
 \Code{28_brackets.cpp}
 \subsection{排队取号（教学例题）}
+\label{ex:stl-queue}
 
 \noindent\textbf{题目。}首行$n$，$1\le n\le10^5$；随后每行PUSH x或POP，编号x为int范围内整数。PUSH入队；POP输出并删除队首，空队列输出EMPTY。
 \begin{verbatim}
@@ -335,6 +341,7 @@ EMPTY
 维护进入顺序即可。每条命令$O(1)$，总时间$O(n)$，最多保存n个编号。
 \Code{29_queue.cpp}
 \subsection{保留最大的k个数（教学例题）}
+\label{ex:stl-topk}
 
 \noindent\textbf{题目。}输入n、k及n个整数，$1\le k\le n\le2\times10^5$，数值在int范围内。重复值按不同出现计数，按降序输出最大的k个数。
 \begin{verbatim}
@@ -346,8 +353,10 @@ EMPTY
 \end{verbatim}
 
 维护最多k个元素的小根堆。每读入一个数就入堆，超过k个时删除最小值；留下的恰好是已读前缀中最大的k个。反复弹出得到升序，最后逆转。时间$O(n\log(k+1)+k)$，额外空间$O(k)$。若n很小且一次读完，直接sort也是合理选择。
+本题需要淘汰候选中的最小值，因此堆顶应是当前最小候选。\hyperref[sec:stl-combinations]{组合操作}中的前k大推演可以用来检查每次加入和淘汰后的内容。小根堆还适合数据持续到来的情形；整批排序需要保存全部n项，时间为$O(n\log n)$。
 \Code{32_heap.cpp}
 \subsection{动态候选值（教学例题）}
+\label{ex:stl-candidates}
 
 \noindent\textbf{题目。}首行q，$1\le q\le2\times10^5$；随后每行ADD x、DEL x或GE x，$|x|\le10^9$。ADD加入一个副本，DEL删除一个副本，不存在则忽略；GE输出当前最小的、不小于x的值，不存在输出NONE。
 \begin{verbatim}
@@ -367,8 +376,10 @@ GE 10
 NONE
 \end{verbatim}
 使用multiset保留重复值；DEL采用find加erase迭代器；GE用成员lower\_bound。每条操作至多$O(\log(q+1))$，空间$O(q)$。
+选择工具时要同时保留重复副本，并支持任意值附近的边界查询。set会合并重复值；优先队列只提供堆顶，不能直接回答GE。若全部值先读入，之后只有查询，排序数组加二分也可以；原题动态增删时，有序数组中间移动一次可能需要$O(q)$。按\hyperref[sec:stl-combinations]{组合操作}逐步检查“删一个副本”与“找第一个不小于”。
 \Code{30_neighbors.cpp}
 \subsection{单词计数（教学例题）}
+\label{ex:stl-frequency}
 
 \noindent\textbf{题目。}输入$n$及n个仅含小写字母的单词，每词长度1到30，$1\le n\le10^5$。按字典序输出每个不同单词及次数。
 \begin{verbatim}
@@ -381,6 +392,7 @@ banana 1
 pear 2
 \end{verbatim}
 读入时对键计数；map已经按键排列，最后顺序遍历即可，不需要再sort。若有m个不同单词，计数约需$O(30n\log(m+1))$时间，存储约$O(30m)$。
+本题既要按单词查找计数，又要按字典序输出，map同时满足两项需求。若只回答指定单词的次数，可以考虑哈希映射；若仍需有序输出，哈希计数后还要对不同单词排序。\hyperref[sec:stl-combinations]{组合操作}中的计数推演区分了更新与查询：增加次数可用下标，查询未出现单词时用find，避免把不存在的词写入统计表。
 \Code{31_frequency.cpp}
 \subsection{B3693：数列前缀和4}
 
